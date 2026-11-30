@@ -1,7 +1,9 @@
 import type { FarmField, Values } from "./form"
-import { CUSTOMER_KINDS, EXPENSE_CATEGORIES, NOTE_KINDS, PAYMENT_METHODS, today } from "./types"
+import { CUSTOMER_KINDS, EXPENSE_CATEGORIES, NOTE_KINDS, PAYMENT_METHODS, ROUTES, today } from "./types"
 
-const HEALTH_OPTIONS = { death: "Deaths", sickness: "Sickness", treatment: "Treatment", vaccination: "Vaccination", weighing: "Weighing", note: "Note" }
+const HEALTH_OPTIONS = { death: "Deaths", sickness: "Sickness", weighing: "Weighing", note: "Note" }
+// Medicine and vaccines now have their own section (Medicine & vaccines); these stay for records made before it
+const OLD_HEALTH_OPTIONS = { treatment: "Treatment", vaccination: "Vaccination" }
 const RECEIVED = { cash: "Cash", mobile: "Mobile money", bank: "Bank" }
 
 export const batchFields = (isNew: boolean, canCost: boolean): FarmField[] => [
@@ -23,9 +25,16 @@ export const batchFields = (isNew: boolean, canCost: boolean): FarmField[] => [
 ]
 export const batchDefaults = (): Values => ({ started_on: today(), target_age_days: 35 })
 
-export const healthFields = (withBatch: boolean): FarmField[] => [
+export const healthFields = (withBatch: boolean, editingKind?: string): FarmField[] => [
   ...(withBatch ? [{ name: "batch", label: "Batch", type: "batch", required: true, wide: true } as FarmField] : []),
-  { name: "kind", half: true, label: "What happened", type: "select", options: HEALTH_OPTIONS },
+  {
+    name: "kind",
+    half: true,
+    label: "What happened",
+    type: "select",
+    options: editingKind && editingKind in OLD_HEALTH_OPTIONS ? { ...HEALTH_OPTIONS, ...OLD_HEALTH_OPTIONS } : HEALTH_OPTIONS,
+    hint: editingKind ? undefined : "Medicine and vaccines: in Medicine & vaccines",
+  },
   { name: "date", half: true, label: "Date", type: "date", required: true },
   {
     name: "count",
@@ -129,3 +138,48 @@ export const noteFields: FarmField[] = [
   { name: "follow_up_on", label: "Get back to them on", type: "date", hint: "A reminder appears on the overview that day" },
 ]
 export const noteDefaults = (): Values => ({ kind: "call", date: today() })
+
+const KINDS = { vaccine: "Vaccination", medicine: "Medicine", vitamin: "Vitamins & supplements", other: "Other" }
+
+export const treatmentFields = (withBatch: boolean, isNew: boolean, canCost: boolean): FarmField[] => [
+  ...(withBatch ? [{ name: "batch", label: "Batch", type: "batch", required: true, wide: true } as FarmField] : []),
+  { name: "kind", half: true, label: "Type", type: "select", options: KINDS },
+  { name: "product", half: true, label: "Medicine / vaccine", type: "text", required: true, placeholder: "e.g. Amprolium, Lasota" },
+  { name: "reason", label: "For (disease or reason)", type: "text", placeholder: "e.g. Coccidiosis, Newcastle, stress after transport" },
+  { name: "route", half: true, label: "Given", type: "select", options: ROUTES },
+  { name: "dose", half: true, label: "Dose", type: "text", placeholder: "e.g. 1 g per 2 L of water" },
+  { name: "start_date", half: true, label: "First day", type: "date", required: true },
+  { name: "days", half: true, label: "For how many days", type: "number", step: "1", required: true, hint: "1 for a single vaccination" },
+  { name: "times_per_day", half: true, label: "Times a day", type: "number", step: "1", required: true },
+  {
+    name: "dose_times",
+    half: true,
+    label: "At (times)",
+    type: "text",
+    placeholder: "07:00, 13:00, 18:00",
+    hint: "Optional, one per dose",
+    showIf: (v) => Number(v.times_per_day) > 1 || Boolean(v.dose_times),
+  },
+  {
+    name: "withdrawal_days",
+    label: "Withdrawal (days)",
+    type: "number",
+    step: "1",
+    hint: "Days after the last dose before the birds may be sold or slaughtered (on the label; 0 if none). Sales are refused until then.",
+  },
+  ...(isNew && canCost ? [{ name: "cost", half: true, label: "What it cost (TZS)", type: "number", hint: "Recorded as a cost of the batch" } as FarmField] : []),
+  { name: "given_by", half: true, more: true, label: "Vet / person in charge", type: "text" },
+  { name: "notes", more: true, label: "Notes", type: "textarea", placeholder: "e.g. Change the water every morning; no chlorine" },
+]
+export const treatmentDefaults = (): Values => ({ kind: "medicine", route: "water", start_date: today(), days: 5, times_per_day: 1, withdrawal_days: 0 })
+
+export const vaccineScheduleFields: FarmField[] = [
+  { name: "name", label: "Vaccine", type: "text", required: true, wide: true, placeholder: "e.g. Newcastle (Lasota)" },
+  { name: "age_days", half: true, label: "At age (days)", type: "number", step: "1", required: true, hint: "The day the chicks arrive is day 0" },
+  { name: "route", half: true, label: "Given", type: "select", options: ROUTES },
+  { name: "disease", label: "Protects against", type: "text" },
+  { name: "dose", label: "Dose", type: "text", placeholder: "e.g. 1 vial (1000 doses) in 10 L of water" },
+  { name: "notes", more: true, label: "Notes", type: "text" },
+  { name: "is_active", half: true, label: "Plan it for new batches", type: "select", options: { true: "Yes", false: "No (paused)" } },
+]
+export const vaccineScheduleDefaults = (): Values => ({ route: "water", is_active: "true" })

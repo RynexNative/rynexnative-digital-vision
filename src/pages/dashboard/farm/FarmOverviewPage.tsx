@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { AlertTriangle, BellRing, Bird, Loader2, PhoneCall, Truck } from "lucide-react"
+import { AlertTriangle, BellRing, Bird, Loader2, PhoneCall, Syringe, Truck } from "lucide-react"
 import { usePermissions } from "@/features/dashboard/access"
 import { ErrorState, ListSkeleton, PageHeader, Pill } from "@/features/dashboard/ui"
 import { useFarmMonth, useFarmSummary } from "@/features/farm/api"
@@ -36,7 +36,9 @@ export default function FarmOverviewPage() {
   if (isLoading) return <ListSkeleton rows={4} />
 
   if (isError || !data) return <ErrorState onRetry={() => refetch()} />
-  const nowStats = Number(data.unpaid_bills) > 0 || Number(data.deposits_held) > 0 || Number(data.birds_promised) > 0 || Number(data.refunds_due_total) > 0
+  const meds = data.medicine_today
+  const nowStats =
+    Boolean(meds?.doses) || Number(data.unpaid_bills) > 0 || Number(data.deposits_held) > 0 || Number(data.birds_promised) > 0 || Number(data.refunds_due_total) > 0
 
   return (
     <div>
@@ -58,7 +60,7 @@ export default function FarmOverviewPage() {
           {data.warnings.map((w, i) => (
             <li key={i}>
               <Link
-                to={w.batch ? `${FARM}/batches/${w.batch}` : `${FARM}/orders`}
+                to={w.link === "medicine" ? `${FARM}/medicine` : w.batch ? `${FARM}/batches/${w.batch}` : `${FARM}/orders`}
                 className="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm hover:bg-amber-500/15"
               >
                 <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0" />
@@ -99,7 +101,18 @@ export default function FarmOverviewPage() {
       {/* Birds alive, deaths and the open batches are in the month above (this month); who owes us is listed below */}
       {nowStats && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-          {data.unpaid_bills !== undefined && Number(data.unpaid_bills) > 0 && (
+          {meds && meds.doses > 0 && (
+          <Link to={`${FARM}/medicine`} className="block rounded-2xl hover:ring-2 hover:ring-amber-500/40 transition">
+            <Stat
+              label="Medicine today"
+              icon={<Syringe className="h-3.5 w-3.5" />}
+              value={`${meds.given} of ${meds.doses}`}
+              tone={meds.given === meds.doses ? "good" : undefined}
+              sub={meds.given === meds.doses ? "Every dose given" : `${meds.doses - meds.given - meds.missed} still to give${meds.missed ? ` · ${meds.missed} not given` : ""}`}
+            />
+          </Link>
+        )}
+        {data.unpaid_bills !== undefined && Number(data.unpaid_bills) > 0 && (
             <Stat label="We owe suppliers" value={tzsShort(data.unpaid_bills)} tone="bad" sub="Costs recorded as not paid yet" />
           )}
           {data.deposits_held !== undefined && (Number(data.deposits_held) > 0 || Number(data.birds_promised) > 0) && (
@@ -205,9 +218,9 @@ export default function FarmOverviewPage() {
       <div className="grid lg:grid-cols-2 gap-6">
         {data.recent_health && (
           <section>
-            <h2 className="text-lg font-semibold mb-3">Latest sickness, treatment & vaccinations</h2>
+            <h2 className="text-lg font-semibold mb-3">Latest sickness & health notes</h2>
             {data.recent_health.length === 0 ? (
-              <p className="text-sm text-foreground/55">Nothing recorded yet. Deaths are in the month above.</p>
+              <p className="text-sm text-foreground/55">Nothing recorded yet. Deaths are in the month above; medicine and vaccines in Medicine & vaccines.</p>
             ) : (
               <ul className="glass rounded-2xl divide-y divide-border">
                 {data.recent_health.map((e) => (

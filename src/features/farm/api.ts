@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query"
 import { query, uploadFile, useDashboardQuery, useInvalidate } from "@/features/dashboard/api"
 import { dashboardFile, dashboardRequest } from "@/lib/api"
-import type { Batch, Customer, CustomerList, CustomerNote, ExpenseList, FarmMonth, FarmReport, FarmSummary, HealthEvent, Order, Sale, TrashItem } from "./types"
+import type { Batch, Customer, CustomerList, CustomerNote, ExpenseList, FarmMonth, FarmReport, FarmSummary, MedicineDay, Treatment, VaccineScheduleItem, HealthEvent, Order, Sale, TrashItem } from "./types"
 
-export type FarmResource = "batches" | "health" | "expenses" | "customers" | "sales" | "orders" | "customer-notes"
+export type FarmResource = "batches" | "health" | "expenses" | "customers" | "sales" | "orders" | "customer-notes" | "treatments" | "vaccine-schedule"
 
 const key = (...parts: unknown[]) => ["dashboard", "farm", ...parts]
 
@@ -29,6 +29,11 @@ export const useCustomer = (id: string) => useDashboardQuery<Customer>(key("cust
 export const useCustomerNotes = (params: Record<string, string>, enabled = true) =>
   useDashboardQuery<CustomerNote[]>(key("customer-notes", params), `/farm/customer-notes/${query(params)}`, enabled)
 export const useOrders = (params: Record<string, string>, enabled = true) => useDashboardQuery<Order[]>(key("orders", params), `/farm/orders/${query(params)}`, enabled)
+/** Medicine & vaccines */
+export const useTreatments = (params: Record<string, string>, enabled = true) =>
+  useDashboardQuery<Treatment[]>(key("treatments", params), `/farm/treatments/${query(params)}`, enabled)
+export const useMedicineDay = (date: string) => useDashboardQuery<MedicineDay>(key("medicine-day", date), `/farm/medicine/day/${query({ date })}`)
+export const useVaccineSchedule = () => useDashboardQuery<VaccineScheduleItem[]>(key("vaccine-schedule"), "/farm/vaccine-schedule/")
 export const useTrash = () => useDashboardQuery<TrashItem[]>(key("trash"), "/farm/trash/")
 export const useSales = (params: Record<string, string>, enabled = true) => useDashboardQuery<Sale[]>(key("sales", params), `/farm/sales/${query(params)}`, enabled)
 
@@ -131,3 +136,21 @@ export async function downloadCustomers(as: "csv" | "vcf", params: Record<string
 
 /** Receipts (photo or PDF) go straight to Cloudinary, in the farm's own folder. */
 export const uploadReceipt = (file: File) => uploadFile(file, "/farm/uploads/signature/")
+
+/** Tick off one dose: given (now, or at a time), not given (with why), or clear a mistake */
+export function useDose() {
+  const done = useFarmDone()
+  return useMutation({
+    mutationFn: ({ treatment, ...body }: { treatment: number; date: string; slot: number; status: "given" | "missed" | "clear"; given_at?: string; note?: string }) =>
+      dashboardRequest<Treatment>(`/farm/treatments/${treatment}/dose/`, { method: "POST", body }),
+    onSuccess: done,
+  })
+}
+
+export function useStopTreatment() {
+  const done = useFarmDone()
+  return useMutation({
+    mutationFn: ({ id, reason, date }: { id: number; reason: string; date?: string }) => dashboardRequest<Treatment>(`/farm/treatments/${id}/stop/`, { method: "POST", body: { reason, date } }),
+    onSuccess: done,
+  })
+}
