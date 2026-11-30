@@ -220,7 +220,10 @@ export type FarmSummary = {
   birds_alive?: number
   deaths_week?: number
   recent_health?: HealthEvent[]
-  warnings?: { batch: number | null; text: string }[]
+  /** Today's doses of medicine and vaccines */
+  medicine_today?: { doses: number; given: number; missed: number; not_recorded: number }
+  /** link "medicine": opens Medicine & vaccines */
+  warnings?: { batch: number | null; text: string; link?: "medicine" }[]
   costs_month?: string
   costs_month_by_category?: CategoryTotal[]
   unpaid_bills?: string
@@ -312,6 +315,131 @@ export type FarmMonth = {
   }
 }
 
+/* ---------------- Medicine & vaccines ---------------- */
+
+export type TreatmentKind = "vaccine" | "medicine" | "vitamin" | "other"
+export type TreatmentStatus = "upcoming" | "ongoing" | "finished" | "stopped"
+export type DoseStatus = "given" | "missed"
+
+export type Dose = {
+  id: number
+  date: string
+  slot: number
+  status: DoseStatus
+  given_at: string | null
+  note: string
+  recorded_by: Person | null
+  recorded_at: string
+}
+
+export type TreatmentProgress = {
+  planned: number
+  given: number
+  missed: number
+  /** Doses on earlier days with nothing recorded */
+  not_recorded: number
+  to_give_today: number
+  pct_given: number
+}
+
+export type Treatment = {
+  id: number
+  batch: number
+  batch_code: string
+  kind: TreatmentKind
+  kind_label: string
+  product: string
+  reason: string
+  route: string
+  route_label: string
+  dose: string
+  times_per_day: number
+  dose_times: string
+  /** A label per dose of the day: "07:00" or "Dose 1" */
+  times: string[]
+  start_date: string
+  days: number
+  end_date: string
+  last_day: string
+  withdrawal_days: number
+  /** First day the birds may be sold again */
+  withdrawal_until: string | null
+  given_by: string
+  notes: string
+  status: TreatmentStatus
+  stopped_on: string | null
+  stop_reason: string
+  progress: TreatmentProgress
+  doses: Dose[]
+  from_schedule: number | null
+  cost_amount: string | null
+  created_by: Person | null
+  created_at: string
+}
+
+export type DoseSlot = { slot: number; label: string; status: DoseStatus | null; given_at: string | null; note: string; recorded_by: Person | null }
+
+export type DayTreatment = {
+  id: number
+  batch: number
+  batch_code: string
+  batch_house: string
+  birds: number
+  kind: TreatmentKind
+  kind_label: string
+  product: string
+  reason: string
+  route_label: string
+  dose: string
+  given_by: string
+  day_number: number
+  days: number
+  start_date: string
+  end_date: string
+  withdrawal_until: string | null
+  slots: DoseSlot[]
+}
+
+export type MedicineDay = {
+  date: string
+  is_today: boolean
+  is_past: boolean
+  previous: string
+  next: string | null
+  treatments: DayTreatment[]
+  overdue_vaccines: (DayTreatment & { days_late: number; due_on: string })[]
+  withdrawals: { batch: number; batch_code: string; product: string; treatment: number; sell_from: string; days_left: number }[]
+  coming_up: { id: number; batch: number; batch_code: string; product: string; kind_label: string; start_date: string }[]
+  totals: { doses: number; given: number; missed: number; not_recorded: number }
+}
+
+export type VaccineScheduleItem = { id: number; name: string; disease: string; age_days: number; route: string; route_label: string; dose: string; notes: string; is_active: boolean }
+
+export const TREATMENT_KINDS: Record<TreatmentKind, { label: string; className: string }> = {
+  vaccine: { label: "Vaccination", className: "bg-violet-500/10 text-violet-700 border-violet-500/30 dark:text-violet-300" },
+  medicine: { label: "Medicine", className: "bg-sky-500/10 text-sky-700 border-sky-500/30 dark:text-sky-300" },
+  vitamin: { label: "Vitamins", className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30 dark:text-emerald-300" },
+  other: { label: "Other", className: "bg-foreground/5 text-foreground/70 border-foreground/15" },
+}
+
+export const TREATMENT_STATUS: Record<TreatmentStatus, { label: string; className: string }> = {
+  upcoming: { label: "Planned", className: "bg-foreground/5 text-foreground/70 border-foreground/15" },
+  ongoing: { label: "Ongoing", className: "bg-amber-500/15 text-amber-800 border-amber-500/30 dark:text-amber-300" },
+  finished: { label: "Finished", className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30 dark:text-emerald-300" },
+  stopped: { label: "Stopped", className: "bg-red-500/10 text-red-700 border-red-500/30 dark:text-red-300" },
+}
+
+export const ROUTES: Record<string, string> = {
+  water: "In drinking water",
+  feed: "In feed",
+  eye: "Eye / nose drop",
+  injection: "Injection",
+  wing: "Wing web",
+  spray: "Spray",
+  mouth: "By mouth (each bird)",
+  other: "Other",
+}
+
 export type MonthRow = { month: string; revenue: string; costs: string; profit: string; collected: string }
 
 export type FarmReport = {
@@ -376,6 +504,9 @@ export const num = (value: string | number | null | undefined) => money.format(N
 
 export const shortDate = (value: string | null | undefined) =>
   value ? new Date(`${value}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"
+
+/** "2026-11-30" -> "30 Nov" */
+export const dayMonth = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
 
 /** "2026-11" -> "November 2026" */
 export const monthName = (month: string, style: "long" | "short" = "long") =>

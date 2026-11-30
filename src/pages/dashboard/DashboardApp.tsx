@@ -39,6 +39,7 @@ import {
   ShieldAlert,
   Sparkles,
   Users,
+  Syringe,
 } from "lucide-react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useCurrentUser, useLogout, useStats } from "@/features/dashboard/api"
@@ -82,6 +83,8 @@ const UsersPage = lazyWithReload(() => import("./UsersPage"))
 const ActivityPage = lazyWithReload(() => import("./ActivityPage"))
 const AccountPage = lazyWithReload(() => import("./AccountPage"))
 const FarmOverviewPage = lazyWithReload(() => import("./farm/FarmOverviewPage"))
+const MedicinePage = lazyWithReload(() => import("./farm/MedicinePage"))
+const MedicineReportPage = lazyWithReload(() => import("./farm/MedicineReportPage"))
 const BatchesPage = lazyWithReload(() => import("./farm/BatchesPage"))
 const BatchDetailPage = lazyWithReload(() => import("./farm/BatchDetailPage"))
 const CostsPage = lazyWithReload(() => import("./farm/CostsPage"))
@@ -214,6 +217,7 @@ function Shell() {
   const farmItems: NavItem[] = [
     { group: "", to: FARM, label: "Overview", icon: <LayoutDashboard className="h-5 w-5" /> },
     { group: "Farm", to: `${FARM}/batches`, label: "Batches", perm: "cp_flocks.view", icon: <Bird className="h-5 w-5" /> },
+    { group: "Farm", to: `${FARM}/medicine`, label: "Medicine & vaccines", short: "Medicine", perm: "cp_flocks.view", icon: <Syringe className="h-5 w-5" /> },
     { group: "Farm", to: `${FARM}/costs`, label: "Costs & receipts", short: "Costs", perm: "cp_costs.view", icon: <Receipt className="h-5 w-5" /> },
     { group: "Farm", to: `${FARM}/sales`, label: "Sales", perm: "cp_sales.view", icon: <HandCoins className="h-5 w-5" /> },
     { group: "Customers", to: `${FARM}/customers`, label: "Customers", perm: "cp_sales.view", icon: <Users className="h-5 w-5" /> },
@@ -397,6 +401,8 @@ function Shell() {
               <Route path="chicken-point" element={<Guard perm={FARM_VIEW}><FarmOverviewPage /></Guard>} />
               <Route path="chicken-point/batches" element={<Guard perm="cp_flocks.view"><BatchesPage /></Guard>} />
               <Route path="chicken-point/batches/:id" element={<Guard perm="cp_flocks.view"><BatchDetailPage /></Guard>} />
+              <Route path="chicken-point/medicine" element={<Guard perm="cp_flocks.view"><MedicinePage /></Guard>} />
+              <Route path="chicken-point/medicine/report" element={<Guard perm="cp_flocks.view"><MedicineReportPage /></Guard>} />
               <Route path="chicken-point/costs" element={<Guard perm="cp_costs.view"><CostsPage /></Guard>} />
               <Route path="chicken-point/sales" element={<Guard perm="cp_sales.view"><SalesPage /></Guard>} />
               <Route path="chicken-point/reports" element={<Guard perm="cp_reports.view"><FarmReportsPage /></Guard>} />

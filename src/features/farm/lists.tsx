@@ -21,7 +21,7 @@ export function HealthList({ batch, params = {} }: { batch?: number; params?: Re
   const { data, isLoading, isError, refetch } = useHealth(filter)
   const [editing, setEditing] = useState<HealthEvent | "new" | null>(null)
   const manage = can("cp_flocks.manage")
-  const fields = healthFields(!batch)
+  const fields = healthFields(!batch, editing && editing !== "new" ? editing.kind : undefined)
 
   return (
     <section>

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ArrowLeft, Pencil, ShieldAlert, Trash2 } from "lucide-react"
 import { usePermissions } from "@/features/dashboard/access"
 import { buttonGhost } from "@/features/dashboard/styles"
@@ -9,11 +9,12 @@ import { FarmSheet } from "@/features/farm/FarmSheet"
 import { toValues, type Values } from "@/features/farm/form"
 import { batchFields } from "@/features/farm/fields"
 import { ExpenseList, HealthList, SaleList } from "@/features/farm/lists"
+import { TreatmentList } from "@/features/farm/medicine"
 import { PurgeBatchDialog } from "@/features/farm/PurgeBatchDialog"
 import { BATCH_STATUS, num, shortDate, tzs } from "@/features/farm/types"
 import { FARM, Stat } from "@/features/farm/ui"
 
-type Tab = "health" | "costs" | "sales"
+type Tab = "health" | "medicine" | "costs" | "sales"
 
 export default function BatchDetailPage() {
   const { id = "" } = useParams()
@@ -22,10 +23,14 @@ export default function BatchDetailPage() {
   const { data: batch, isLoading, isError, refetch } = useBatch(id)
   const tabs = [
     { id: "health" as const, label: "Health log", perm: "cp_flocks.view" },
+    { id: "medicine" as const, label: "Medicine & vaccines", perm: "cp_flocks.view" },
     { id: "costs" as const, label: "Costs", perm: "cp_costs.view" },
     { id: "sales" as const, label: "Sales", perm: "cp_sales.view" },
   ].filter((t) => can(t.perm))
-  const [tab, setTab] = useState<Tab>(tabs[0]?.id ?? "health")
+  // ?tab=medicine opens a tab directly (e.g. from the vaccination plan)
+  const [params] = useSearchParams()
+  const asked = tabs.find((t) => t.id === params.get("tab"))?.id
+  const [tab, setTab] = useState<Tab>(asked ?? tabs[0]?.id ?? "health")
   const [editing, setEditing] = useState(false)
   const [purging, setPurging] = useState(false)
 
@@ -79,6 +84,7 @@ export default function BatchDetailPage() {
         </div>
       )}
       {tab === "health" && <HealthList batch={batch.id} />}
+      {tab === "medicine" && <TreatmentList batch={batch.id} />}
       {tab === "costs" && <ExpenseList batch={batch.id} />}
       {tab === "sales" && <SaleList batch={batch.id} />}
 
@@ -89,7 +95,7 @@ export default function BatchDetailPage() {
             Danger zone (owners only)
           </h2>
           <p className="text-sm text-foreground/65 mt-1 mb-3">
-            Delete this batch together with its health records, costs, sales and payments: to Deleted items (can be restored) or forever.
+            Delete this batch together with its health records, medicine &amp; vaccines, costs, sales and payments: to Deleted items (can be restored) or forever.
           </p>
           <button type="button" onClick={() => setPurging(true)} className="h-10 px-4 rounded-xl border border-red-500/50 text-red-700 dark:text-red-400 text-sm font-semibold hover:bg-red-500/10 inline-flex items-center gap-2">
             <Trash2 className="h-4 w-4" />
