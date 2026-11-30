@@ -1,11 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
+    <loc>https://rynexnative.com/news/ai-powered-cyberattack-hits-cia-as-google-explores-personalized-ai-television/</loc>
+    <news:news>
+      <news:publication><news:name>RynexNative</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-11-26T02:21:03.951Z</news:publication_date>
+      <news:title>*AI-Powered Cyberattack Hits CIA as Google Explores Personalized AI Television*</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://rynexnative.com/news/jensen-huang-returns-to-nvidia-headquarters-to-standing-ovation/</loc>
+    <news:news>
+      <news:publication><news:name>RynexNative</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-11-25T09:12:54.420Z</news:publication_date>
+      <news:title>Jensen Huang Returns to Nvidia Headquarters to Standing Ovation</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://rynexnative.com/news/reports-fbi-s-national-crime-information-center-breached-in-cyberattack/</loc>
+    <news:news>
+      <news:publication><news:name>RynexNative</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-11-25T09:08:04.034Z</news:publication_date>
+      <news:title>Reports: FBI&#39;s National Crime Information Center Breached in Cyberattack</news:title>
+    </news:news>
+  </url>
+  <url>
     <loc>https://rynexnative.com/news/amazon-announces-7-5-billion-deal-for-israeli-ai-startup-decart/</loc>
     <news:news>
       <news:publication><news:name>RynexNative</news:name><news:language>en</news:language></news:publication>
       <news:publication_date>2026-11-24T05:57:38.213Z</news:publication_date>
       <news:title>Amazon Announces  $7.5 Billion Deal for Israeli AI Startup Decart*</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://rynexnative.com/news/apple-outage-hits-icloud-app-store-as-company-rules-out-is-not-cyberattack/</loc>
+    <news:news>
+      <news:publication><news:name>RynexNative</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-11-18T08:54:23.862Z</news:publication_date>
+      <news:title>Apple outage hits iCloud, App Store as company rules out is not cyberattack</news:title>
     </news:news>
   </url>
 </urlset>
