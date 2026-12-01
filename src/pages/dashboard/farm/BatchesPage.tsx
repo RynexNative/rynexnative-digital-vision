@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom"
 import { Plus } from "lucide-react"
 import { usePermissions } from "@/features/dashboard/access"
 import { EmptyState, ErrorState, FilterTabs, ListSkeleton, PageHeader } from "@/features/dashboard/ui"
-import { useBatches } from "@/features/farm/api"
+import { useBatches, useHouses } from "@/features/farm/api"
 import { FarmSheet } from "@/features/farm/FarmSheet"
 import { farmButton } from "@/features/farm/form"
 import { batchDefaults, batchFields } from "@/features/farm/fields"
@@ -16,6 +16,7 @@ export default function BatchesPage() {
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useState<Filter>("open")
   const { data, isLoading, isError, refetch } = useBatches({ status: filter })
+  const { data: houses = [] } = useHouses()
   const adding = params.get("new") === "1"
   const close = () => setParams({}, { replace: true })
 
@@ -62,7 +63,11 @@ export default function BatchesPage() {
           resource="batches"
           title="New batch of chicks"
           description="The batch gets its number (e.g. CP-2026-03) automatically."
-          fields={batchFields(true, can("cp_costs.manage"))}
+          fields={batchFields(
+            true,
+            can("cp_costs.manage"),
+            houses.filter((h) => h.is_active).map((h) => h.name),
+          )}
           initial={batchDefaults()}
           onClose={close}
         />

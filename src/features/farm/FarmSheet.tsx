@@ -71,10 +71,25 @@ function Input({ field, values, set }: { field: FarmField; values: Values; set: 
           }}
         />
       )
+    case "choice": {
+      const options = field.optionsFor(values)
+      return (
+        <select required={field.required} value={String(value ?? "")} onChange={(e) => set(field.name, e.target.value)} className={fieldClass}>
+          <option value="">{field.allowEmpty ?? "Choose"}</option>
+          {Object.entries(options).map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
+        </select>
+      )
+    }
     default:
       return (
+        <>
         <input
           type={field.type}
+          list={field.suggest?.length ? `${field.name}-suggestions` : undefined}
           inputMode={field.type === "number" ? "decimal" : undefined}
           step={field.type === "number" ? field.step ?? "any" : undefined}
           required={field.required}
@@ -84,6 +99,14 @@ function Input({ field, values, set }: { field: FarmField; values: Values; set: 
           onChange={(e) => set(field.name, e.target.value)}
           className={fieldClass}
         />
+        {field.suggest?.length ? (
+          <datalist id={`${field.name}-suggestions`}>
+            {field.suggest.map((option) => (
+              <option key={option} value={option} />
+            ))}
+          </datalist>
+        ) : null}
+        </>
       )
   }
 }

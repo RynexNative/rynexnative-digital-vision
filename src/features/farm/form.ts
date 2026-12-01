@@ -14,12 +14,15 @@ type Base = {
   showIf?: (v: Values) => boolean
 }
 export type FarmField =
-  | (Base & { type: "text" | "tel" | "date" | "number"; placeholder?: string; step?: string })
+  /** suggest: earlier values offered while typing (a new one can still be typed) */
+  | (Base & { type: "text" | "tel" | "date" | "number"; placeholder?: string; step?: string; suggest?: string[] })
   | (Base & { type: "textarea"; placeholder?: string })
   | (Base & { type: "select"; options: Record<string, string>; allowEmpty?: string })
   /** An open batch (or "none" when allowEmpty is given) */
   | (Base & { type: "batch"; allowEmpty?: string })
   | (Base & { type: "customer"; allowEmpty?: string })
+  /** A choice that depends on other fields (e.g. the houses of the chosen batch); sent as a number or null */
+  | (Base & { type: "choice"; optionsFor: (v: Values) => Record<string, string>; allowEmpty?: string })
   /** Sets receipt_url and receipt_name */
   | (Base & { type: "receipt" })
 
@@ -37,7 +40,7 @@ export function toBody(fields: FarmField[], values: Values): Values {
     }
     const value = values[field.name]
     const empty = value === "" || value === null || value === undefined
-    if (field.type === "number" || field.type === "batch" || field.type === "customer") body[field.name] = empty ? null : Number(value)
+    if (field.type === "number" || field.type === "batch" || field.type === "customer" || field.type === "choice") body[field.name] = empty ? null : Number(value)
     else if (field.type === "date") body[field.name] = empty ? null : value
     else body[field.name] = typeof value === "string" ? value.trim() : value
   }
@@ -55,6 +58,8 @@ export function toValues(fields: FarmField[], record: Values | null | undefined,
     } else values[field.name] = record[field.name] ?? ""
   }
   values.batch_code = record.batch_code
+  // The house's name, for a record whose house no longer holds birds
+  values.house_name = record.house_name
   return values
 }
 

@@ -19,9 +19,39 @@ export type BatchFigures = {
   profit?: string
 }
 
+/** A house the batch has been in, with its birds there now */
+export type BatchHouse = { id: number; name: string; capacity: number | null; moved_in: number; moved_out: number; deaths: number; sold: number; birds: number }
+
+export type BatchHouses = {
+  houses: BatchHouse[]
+  alive: number
+  /** Alive but in no house (batches started before houses were kept) */
+  unplaced: number
+  /** Deaths and sales that did not say which house while the batch was in several */
+  unassigned: { deaths: number; sold: number }
+}
+
+export type House = { id: number; name: string; capacity: number | null; notes: string; is_active: boolean; birds: number; batches: { id: number; code: string; birds: number }[] }
+
+export type HouseMove = {
+  id: number
+  batch: number
+  batch_code: string
+  date: string
+  from_house: number | null
+  from_house_name: string | null
+  to_house: number
+  to_house_name: string
+  birds: number
+  reason: string
+  created_by: Person | null
+  created_at: string
+}
+
 export type Batch = {
   id: number
   code: string
+  /** The houses it is in now, e.g. "Banda A, Banda B" */
   house: string
   breed: string
   supplier: string
@@ -32,6 +62,7 @@ export type Batch = {
   closed_on: string | null
   notes: string
   figures: BatchFigures
+  houses: BatchHouses
   created_by: Person | null
   created_at: string
 }
@@ -42,6 +73,8 @@ export type HealthEvent = {
   id: number
   batch: number
   batch_code: string
+  house: number | null
+  house_name: string | null
   date: string
   kind: HealthKind
   count: number
@@ -193,6 +226,8 @@ export type Sale = {
   id: number
   batch: number
   batch_code: string
+  house: number | null
+  house_name: string | null
   customer: number | null
   customer_name: string
   customer_kind: string
@@ -223,7 +258,7 @@ export type FarmSummary = {
   /** Today's doses of medicine and vaccines */
   medicine_today?: { doses: number; given: number; missed: number; not_recorded: number }
   /** link "medicine": opens Medicine & vaccines */
-  warnings?: { batch: number | null; text: string; link?: "medicine" }[]
+  warnings?: { batch: number | null; text: string; link?: "medicine" | "houses" }[]
   costs_month?: string
   costs_month_by_category?: CategoryTotal[]
   unpaid_bills?: string
