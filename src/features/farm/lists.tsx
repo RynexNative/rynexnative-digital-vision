@@ -9,6 +9,7 @@ import { FarmSheet } from "./FarmSheet"
 import { PaymentsSheet } from "./PaymentsSheet"
 import { farmButton, toValues, type Values } from "./form"
 import { expenseDefaults, expenseFields, healthDefaults, healthFields, saleDefaults, saleFields, saleTotal } from "./fields"
+import { houseField, useHousesOf } from "./houseFields"
 import { CUSTOMER_KINDS, HEALTH_KINDS, isPdf, num, shortDate, tzs, type Expense, type HealthEvent, type Sale } from "./types"
 
 const who = (p: { name: string } | null) => (p ? ` · by ${p.name}` : "")
@@ -21,7 +22,8 @@ export function HealthList({ batch, params = {} }: { batch?: number; params?: Re
   const { data, isLoading, isError, refetch } = useHealth(filter)
   const [editing, setEditing] = useState<HealthEvent | "new" | null>(null)
   const manage = can("cp_flocks.manage")
-  const fields = healthFields(!batch, editing && editing !== "new" ? editing.kind : undefined)
+  const housesOf = useHousesOf()
+  const fields = healthFields(!batch, editing && editing !== "new" ? editing.kind : undefined, houseField(housesOf, batch, (v) => v.kind === "death"))
 
   return (
     <section>
@@ -38,7 +40,7 @@ export function HealthList({ batch, params = {} }: { batch?: number; params?: Re
       ) : isError ? (
         <ErrorState onRetry={() => refetch()} />
       ) : !data?.length ? (
-        <EmptyState title="Nothing recorded yet" text="Deaths, sickness, treatment, vaccinations and weighing show up here." />
+        <EmptyState title="Nothing recorded yet" text="Deaths, sickness, weighing and notes show up here. Medicine and vaccines have their own tab." />
       ) : (
         <ul className="space-y-2">
           {data.map((e) => (
@@ -60,6 +62,7 @@ export function HealthList({ batch, params = {} }: { batch?: number; params?: Re
                   <p className="text-xs text-foreground/50 mt-0.5">
                     {shortDate(e.date)}
                     {!batch && ` · ${e.batch_code}`}
+                    {e.house_name && ` · ${e.house_name}`}
                     {who(e.created_by)}
                   </p>
                 </div>
@@ -192,7 +195,8 @@ export function SaleRows({ items, showBatch, onEdit, onPay }: { items: Sale[]; s
               </p>
               <p className="text-xs text-foreground/50 sm:truncate">
                 {shortDate(s.date)}
-                {showBatch && ` · ${s.batch_code}`} · {num(s.birds)} birds
+                {showBatch && ` · ${s.batch_code}`}
+                {s.house_name && ` · ${s.house_name}`} · {num(s.birds)} birds
                 {s.weight_kg && ` · ${num(s.weight_kg)} kg`} · {tzs(s.unit_price)} {s.pricing === "per_kg" ? "/kg" : "/bird"}
               </p>
             </button>
@@ -219,7 +223,8 @@ export function SaleList({ batch, params = {}, showAdd = true }: { batch?: numbe
   const [paying, setPaying] = useState<Sale | null>(null)
   const manage = can("cp_sales.manage")
   const isNew = editing === "new"
-  const fields = saleFields(isNew, !batch)
+  const housesOf = useHousesOf()
+  const fields = saleFields(isNew, !batch, houseField(housesOf, batch))
   return (
     <section>
       {manage && showAdd && (

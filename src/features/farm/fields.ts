@@ -6,11 +6,24 @@ const HEALTH_OPTIONS = { death: "Deaths", sickness: "Sickness", weighing: "Weigh
 const OLD_HEALTH_OPTIONS = { treatment: "Treatment", vaccination: "Vaccination" }
 const RECEIVED = { cash: "Cash", mobile: "Mobile money", bank: "Bank" }
 
-export const batchFields = (isNew: boolean, canCost: boolean): FarmField[] => [
+/** placeHouse: ask for the house (a new batch, or one whose birds are in no house yet); houseNames: the farm's houses, offered while typing */
+export const batchFields = (isNew: boolean, canCost: boolean, houseNames: string[] = [], placeHouse = isNew): FarmField[] => [
   { name: "chicks_count", half: true, label: "Number of chicks", type: "number", required: true, step: "1", placeholder: "500" },
   { name: "started_on", half: true, label: "Arrived on", type: "date", required: true },
   { name: "breed", half: true, label: "Breed", type: "text", placeholder: "Broiler Ross 308, Kuroiler..." },
-  { name: "house", half: true, label: "House (banda)", type: "text", placeholder: "Banda A" },
+  ...(placeHouse
+    ? [
+        {
+          name: "start_house",
+          half: true,
+          label: isNew ? "House (banda)" : "Its birds are in house",
+          type: "text",
+          placeholder: "Banda A",
+          suggest: houseNames,
+          hint: isNew ? "Choose or type a new one. Later you can split them over more houses." : undefined,
+        } as FarmField,
+      ]
+    : []),
   { name: "supplier", more: true, label: "Bought from", type: "text", placeholder: "Hatchery or seller" },
   { name: "target_age_days", half: true, more: true, label: "Sell at age (days)", type: "number", step: "1", hint: "Broilers usually 35–42 days" },
   ...(isNew
@@ -25,7 +38,7 @@ export const batchFields = (isNew: boolean, canCost: boolean): FarmField[] => [
 ]
 export const batchDefaults = (): Values => ({ started_on: today(), target_age_days: 35 })
 
-export const healthFields = (withBatch: boolean, editingKind?: string): FarmField[] => [
+export const healthFields = (withBatch: boolean, editingKind?: string, house?: FarmField): FarmField[] => [
   ...(withBatch ? [{ name: "batch", label: "Batch", type: "batch", required: true, wide: true } as FarmField] : []),
   {
     name: "kind",
@@ -36,6 +49,7 @@ export const healthFields = (withBatch: boolean, editingKind?: string): FarmFiel
     hint: editingKind ? undefined : "Medicine and vaccines: in Medicine & vaccines",
   },
   { name: "date", half: true, label: "Date", type: "date", required: true },
+  ...(house ? [house] : []),
   {
     name: "count",
     label: "Number of birds",
@@ -80,8 +94,9 @@ export const customerFields: FarmField[] = [
 ]
 export const customerDefaults = (): Values => ({ kind: "hotel", is_active: "true" })
 
-export const saleFields = (isNew: boolean, withBatch: boolean): FarmField[] => [
+export const saleFields = (isNew: boolean, withBatch: boolean, house?: FarmField): FarmField[] => [
   ...(withBatch ? [{ name: "batch", label: "Batch", type: "batch", required: true, wide: true } as FarmField] : []),
+  ...(house ? [house] : []),
   { name: "customer", label: "Customer", type: "customer", allowEmpty: "Someone not in the list" },
   { name: "customer_name", label: "Buyer's name", type: "text", required: true, showIf: (v) => !v.customer },
   { name: "date", half: true, label: "Date", type: "date", required: true },
@@ -183,3 +198,11 @@ export const vaccineScheduleFields: FarmField[] = [
   { name: "is_active", half: true, label: "Plan it for new batches", type: "select", options: { true: "Yes", false: "No (paused)" } },
 ]
 export const vaccineScheduleDefaults = (): Values => ({ route: "water", is_active: "true" })
+
+export const houseFields: FarmField[] = [
+  { name: "name", label: "Name", type: "text", required: true, wide: true, placeholder: "e.g. Banda B" },
+  { name: "capacity", half: true, label: "Holds (birds)", type: "number", step: "1", hint: "Grown birds it holds comfortably; a warning shows when it holds more" },
+  { name: "is_active", half: true, label: "In use", type: "select", options: { true: "Yes", false: "No longer used" } },
+  { name: "notes", label: "Notes", type: "text", placeholder: "e.g. Size 10 × 6 m, behind the store" },
+]
+export const houseDefaults = (): Values => ({ is_active: "true" })

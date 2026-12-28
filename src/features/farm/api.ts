@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query"
 import { query, uploadFile, useDashboardQuery, useInvalidate } from "@/features/dashboard/api"
 import { dashboardFile, dashboardRequest } from "@/lib/api"
-import type { Batch, Customer, CustomerList, CustomerNote, ExpenseList, FarmMonth, FarmReport, FarmSummary, MedicineDay, Treatment, VaccineScheduleItem, HealthEvent, Order, Sale, TrashItem } from "./types"
+import type { Batch, Customer, CustomerList, CustomerNote, ExpenseList, FarmMonth, FarmReport, FarmSummary, House, HouseMove, MedicineDay, Treatment, VaccineScheduleItem, HealthEvent, Order, Sale, TrashItem } from "./types"
 
-export type FarmResource = "batches" | "health" | "expenses" | "customers" | "sales" | "orders" | "customer-notes" | "treatments" | "vaccine-schedule"
+export type FarmResource = "batches" | "health" | "expenses" | "customers" | "sales" | "orders" | "customer-notes" | "treatments" | "vaccine-schedule" | "houses" | "house-moves"
 
 const key = (...parts: unknown[]) => ["dashboard", "farm", ...parts]
 
@@ -29,6 +29,10 @@ export const useCustomer = (id: string) => useDashboardQuery<Customer>(key("cust
 export const useCustomerNotes = (params: Record<string, string>, enabled = true) =>
   useDashboardQuery<CustomerNote[]>(key("customer-notes", params), `/farm/customer-notes/${query(params)}`, enabled)
 export const useOrders = (params: Record<string, string>, enabled = true) => useDashboardQuery<Order[]>(key("orders", params), `/farm/orders/${query(params)}`, enabled)
+/** Houses (mabanda) and birds moved between them */
+export const useHouses = (enabled = true) => useDashboardQuery<House[]>(key("houses"), "/farm/houses/", enabled)
+export const useHouseMoves = (batch: number) => useDashboardQuery<HouseMove[]>(key("house-moves", batch), `/farm/house-moves/${query({ batch: String(batch) })}`)
+
 /** Medicine & vaccines */
 export const useTreatments = (params: Record<string, string>, enabled = true) =>
   useDashboardQuery<Treatment[]>(key("treatments", params), `/farm/treatments/${query(params)}`, enabled)
@@ -151,6 +155,16 @@ export function useStopTreatment() {
   const done = useFarmDone()
   return useMutation({
     mutationFn: ({ id, reason, date }: { id: number; reason: string; date?: string }) => dashboardRequest<Treatment>(`/farm/treatments/${id}/stop/`, { method: "POST", body: { reason, date } }),
+    onSuccess: done,
+  })
+}
+
+/** Move birds of a batch to another house (or place birds not in a house yet) */
+export function useMoveBirds() {
+  const done = useFarmDone()
+  return useMutation({
+    mutationFn: ({ batch, ...body }: { batch: number; date: string; from_house: number | null; to_house?: number; to_house_name?: string; birds: number; reason: string }) =>
+      dashboardRequest<Batch>(`/farm/batches/${batch}/move/`, { method: "POST", body }),
     onSuccess: done,
   })
 }

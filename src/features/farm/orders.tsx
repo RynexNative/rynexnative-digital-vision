@@ -13,6 +13,7 @@ import { orderDefaults, orderFields, saleTotal } from "./fields"
 import { PaymentsSheet } from "./PaymentsSheet"
 import { ReasonDialog } from "./ReasonDialog"
 import { CUSTOMER_KINDS, ORDER_STATUS, num, shortDate, today, tzs, waLink, type Order } from "./types"
+import { houseField, useHousesOf } from "./houseFields"
 
 function dueText(order: Order) {
   if (!order.wanted_on || order.status === "delivered" || order.status === "cancelled") return null
@@ -43,8 +44,9 @@ export function DepositStatus({ order }: { order: Order }) {
   )
 }
 
-const deliverFields: FarmField[] = [
+const deliverFields = (house: FarmField): FarmField[] => [
   { name: "batch", label: "From batch", type: "batch", required: true, wide: true },
+  house,
   { name: "date", half: true, label: "Delivered on", type: "date", required: true },
   { name: "birds", half: true, label: "Birds delivered", type: "number", step: "1", required: true },
   { name: "pricing", half: true, label: "Sold by", type: "select", options: { per_kg: "Per kg", per_bird: "Per bird" } },
@@ -56,6 +58,7 @@ const deliverFields: FarmField[] = [
 function DeliverSheet({ order, onClose }: { order: Order; onClose: () => void }) {
   const { toast } = useToast()
   const act = useOrderAction()
+  const housesOf = useHousesOf()
   const initial: Values = {
     batch: order.batch ?? "",
     date: today(),
@@ -70,7 +73,7 @@ function DeliverSheet({ order, onClose }: { order: Order; onClose: () => void })
       resource="orders"
       title={`Deliver to ${order.buyer}`}
       description={`Creates the sale. ${Number(order.paid) > 0 ? `The ${tzs(order.paid)} already paid counts towards it.` : "Nothing was paid in advance."}`}
-      fields={deliverFields}
+      fields={deliverFields(houseField(housesOf))}
       initial={initial}
       onClose={onClose}
       submitLabel="Deliver"

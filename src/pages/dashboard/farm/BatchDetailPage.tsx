@@ -4,7 +4,8 @@ import { ArrowLeft, Pencil, ShieldAlert, Trash2 } from "lucide-react"
 import { usePermissions } from "@/features/dashboard/access"
 import { buttonGhost } from "@/features/dashboard/styles"
 import { ErrorState, FilterTabs, ListSkeleton, Pill } from "@/features/dashboard/ui"
-import { useBatch } from "@/features/farm/api"
+import { useBatch, useHouses } from "@/features/farm/api"
+import { BatchHousesPanel } from "@/features/farm/houses"
 import { FarmSheet } from "@/features/farm/FarmSheet"
 import { toValues, type Values } from "@/features/farm/form"
 import { batchFields } from "@/features/farm/fields"
@@ -21,6 +22,7 @@ export default function BatchDetailPage() {
   const navigate = useNavigate()
   const { can, user } = usePermissions()
   const { data: batch, isLoading, isError, refetch } = useBatch(id)
+  const { data: houses = [] } = useHouses()
   const tabs = [
     { id: "health" as const, label: "Health log", perm: "cp_flocks.view" },
     { id: "medicine" as const, label: "Medicine & vaccines", perm: "cp_flocks.view" },
@@ -37,7 +39,13 @@ export default function BatchDetailPage() {
   if (isLoading) return <ListSkeleton rows={3} />
   if (isError || !batch) return <ErrorState onRetry={() => refetch()} />
   const f = batch.figures
-  const fields = batchFields(false, false)
+  // A batch from before houses were kept can be given its house in the edit form
+  const fields = batchFields(
+    false,
+    false,
+    houses.filter((h) => h.is_active).map((h) => h.name),
+    batch.houses.houses.length === 0,
+  )
 
   return (
     <div>
@@ -76,6 +84,8 @@ export default function BatchDetailPage() {
         {f.profit !== undefined && <Stat label="Profit so far" value={tzs(f.profit)} tone={Number(f.profit) >= 0 ? "good" : "bad"} sub="Sales minus this batch's costs" />}
       </div>
 
+      {can("cp_flocks.view") && <BatchHousesPanel batch={batch} />}
+
       {batch.notes && <p className="glass rounded-2xl p-4 text-sm text-foreground/75 whitespace-pre-line mb-6">{batch.notes}</p>}
 
       {tabs.length > 1 && (
@@ -95,7 +105,7 @@ export default function BatchDetailPage() {
             Danger zone (owners only)
           </h2>
           <p className="text-sm text-foreground/65 mt-1 mb-3">
-            Delete this batch together with its health records, medicine &amp; vaccines, costs, sales and payments: to Deleted items (can be restored) or forever.
+            Delete this batch together with its health records, medicine &amp; vaccines, moves between houses, costs, sales and payments: to Deleted items (can be restored) or forever.
           </p>
           <button type="button" onClick={() => setPurging(true)} className="h-10 px-4 rounded-xl border border-red-500/50 text-red-700 dark:text-red-400 text-sm font-semibold hover:bg-red-500/10 inline-flex items-center gap-2">
             <Trash2 className="h-4 w-4" />

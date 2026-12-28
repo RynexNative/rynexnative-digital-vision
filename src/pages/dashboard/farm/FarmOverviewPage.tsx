@@ -60,7 +60,7 @@ export default function FarmOverviewPage() {
           {data.warnings.map((w, i) => (
             <li key={i}>
               <Link
-                to={w.link === "medicine" ? `${FARM}/medicine` : w.batch ? `${FARM}/batches/${w.batch}` : `${FARM}/orders`}
+                to={w.link === "medicine" ? `${FARM}/medicine` : w.link === "houses" ? `${FARM}/houses` : w.batch ? `${FARM}/batches/${w.batch}` : `${FARM}/orders`}
                 className="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm hover:bg-amber-500/15"
               >
                 <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0" />
