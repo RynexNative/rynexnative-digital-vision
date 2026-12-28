@@ -1,31 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://rynexnative.com/</loc><lastmod>2026-11-26T02:21:03.951Z</lastmod><priority>1.0</priority></url>
-  <url><loc>https://rynexnative.com/news/</loc><lastmod>2026-11-26T02:21:03.951Z</lastmod><priority>0.9</priority></url>
-  <url><loc>https://rynexnative.com/news/ai-powered-cyberattack-hits-cia-as-google-explores-personalized-ai-television/</loc><lastmod>2026-11-26T02:21:03.951Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/jensen-huang-returns-to-nvidia-headquarters-to-standing-ovation/</loc><lastmod>2026-11-25T09:12:54.420Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/reports-fbi-s-national-crime-information-center-breached-in-cyberattack/</loc><lastmod>2026-11-25T09:08:04.034Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/amazon-announces-7-5-billion-deal-for-israeli-ai-startup-decart/</loc><lastmod>2026-11-24T05:57:38.213Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/apple-outage-hits-icloud-app-store-as-company-rules-out-is-not-cyberattack/</loc><lastmod>2026-11-18T08:54:23.862Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/jensen-huang-the-co-founder-and-longtime-ceo-of-nvidia-resigned-effective-immedi/</loc><lastmod>2026-11-13T21:02:23.470Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/major-microsoft-365-outage-nov-12-13-2026/</loc><lastmod>2026-11-13T12:55:16.887Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/cisco/</loc><lastmod>2026-11-12T07:20:59.228Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/cyberstrikeai-unleashes-44-ai-agents-to-automate-cyberattacks-on-japan/</loc><lastmod>2026-10-28T13:03:28.247Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/https-thehackernews-com-2026-10-russian-linked-hackers-used-new-mesh-html/</loc><lastmod>2026-10-24T21:42:52.904Z</lastmod><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/news/yams/</loc><lastmod>2026-10-24T21:22:20.328Z</lastmod><priority>0.8</priority></url>
+  <url><loc>https://rynexnative.com/</loc><priority>1.0</priority></url>
+  <url><loc>https://rynexnative.com/news/</loc><priority>0.9</priority></url>
   <url><loc>https://rynexnative.com/events/</loc><priority>0.7</priority></url>
-  <url><loc>https://rynexnative.com/events/cyber-security-tonament/</loc><priority>0.7</priority></url>
-  <url><loc>https://rynexnative.com/alerts/</loc><lastmod>2026-09-28T12:29:29.256Z</lastmod><priority>0.7</priority></url>
-  <url><loc>https://rynexnative.com/alerts/ujumbe-wa-tuma-kwa-namba-hii/</loc><lastmod>2026-09-28T12:29:29.256Z</lastmod><priority>0.6</priority></url>
-  <url><loc>https://rynexnative.com/alerts/kazi-feki-za-mtandaoni/</loc><lastmod>2026-09-24T12:29:29.256Z</lastmod><priority>0.6</priority></url>
-  <url><loc>https://rynexnative.com/alerts/link-za-verify-akaunti/</loc><lastmod>2026-09-20T12:29:29.256Z</lastmod><priority>0.6</priority></url>
-  <url><loc>https://rynexnative.com/alerts/zawadi-feki-za-bando/</loc><lastmod>2026-09-16T12:29:29.256Z</lastmod><priority>0.6</priority></url>
+  <url><loc>https://rynexnative.com/alerts/</loc><lastmod>2026-12-26T14:06:12.431Z</lastmod><priority>0.7</priority></url>
+  <url><loc>https://rynexnative.com/alerts/ujumbe-wa-tuma-kwa-namba-hii/</loc><lastmod>2026-12-26T14:06:12.431Z</lastmod><priority>0.6</priority></url>
+  <url><loc>https://rynexnative.com/alerts/kazi-feki-za-mtandaoni/</loc><lastmod>2026-12-22T14:06:12.431Z</lastmod><priority>0.6</priority></url>
+  <url><loc>https://rynexnative.com/alerts/link-za-verify-akaunti/</loc><lastmod>2026-12-18T14:06:12.431Z</lastmod><priority>0.6</priority></url>
+  <url><loc>https://rynexnative.com/alerts/zawadi-feki-za-bando/</loc><lastmod>2026-12-14T14:06:12.431Z</lastmod><priority>0.6</priority></url>
   <url><loc>https://rynexnative.com/packages/</loc><priority>0.8</priority></url>
-  <url><loc>https://rynexnative.com/packages/care-plan/</loc><priority>0.7</priority></url>
-  <url><loc>https://rynexnative.com/packages/security-health-check/</loc><priority>0.7</priority></url>
-  <url><loc>https://rynexnative.com/packages/essential-website/</loc><priority>0.7</priority></url>
-  <url><loc>https://rynexnative.com/packages/professional-website/</loc><priority>0.7</priority></url>
-  <url><loc>https://rynexnative.com/packages/signature-website/</loc><priority>0.7</priority></url>
   <url><loc>https://rynexnative.com/projects/</loc><priority>0.8</priority></url>
   <url><loc>https://rynexnative.com/estimate/</loc><priority>0.6</priority></url>
 </urlset>
