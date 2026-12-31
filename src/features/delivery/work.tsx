@@ -6,10 +6,10 @@ import { EmptyState, ErrorState, ListSkeleton, Pill } from "@/features/dashboard
 import { useToast } from "@/hooks/use-toast"
 import { serverMessage } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import { useActivity, useMilestones, useRisks, useSave, useTasks } from "./api"
-import { memberFields, milestoneFields, riskDefaults, riskFields, taskDefaults, taskFields } from "./fields"
+import { useActivity, useMilestones, useSave, useTasks } from "./api"
+import { memberFields, milestoneFields, taskDefaults, taskFields } from "./fields"
 import { FormSheet, toValues } from "./FormSheet"
-import { TASK_STATUS, fmtDate, todayIso, type Member, type Milestone, type Phase, type Risk, type Task, type TaskStatus } from "./types"
+import { TASK_STATUS, fmtDate, todayIso, type Member, type Milestone, type Phase, type Task, type TaskStatus } from "./types"
 
 const phaseList = (phases: Phase[]) => phases.map((p) => ({ id: p.id, name: p.name }))
 
@@ -186,92 +186,6 @@ export function MilestoneList({ project, phases }: { project: string; phases: Ph
           recordId={editing === "new" ? undefined : editing.id}
           extra={{ project }}
           deleteText="The milestone is removed."
-          onClose={() => setEditing(null)}
-        />
-      )}
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------ risks */
-
-const scoreClass = (score: number) => (score >= 15 ? "bg-red-500 text-white" : score >= 8 ? "bg-amber-500 text-white" : "bg-emerald-500 text-white")
-
-export function RiskRegister({ project }: { project: string }) {
-  const { can } = usePermissions()
-  const manage = can("delivery.manage")
-  const { data = [], isLoading } = useRisks(project)
-  const [editing, setEditing] = useState<Risk | "new" | null>(null)
-  const [closed, setClosed] = useState(false)
-  const shown = data.filter((r) => closed || r.status !== "closed").sort((a, b) => b.score - a.score)
-
-  return (
-    <section>
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <p className="text-sm text-foreground/60 max-w-xl">Score = probability × impact (out of 25). 15 and above is high and turns the project “at risk”.</p>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => setClosed(!closed)} className={buttonGhost}>
-            {closed ? "Hide closed" : "Show closed"}
-          </button>
-          {manage && (
-            <button type="button" onClick={() => setEditing("new")} className={buttonGhost}>
-              <Plus className="h-4 w-4" />
-              Add risk or issue
-            </button>
-          )}
-        </div>
-      </div>
-      {isLoading ? (
-        <ListSkeleton rows={2} />
-      ) : !shown.length ? (
-        <EmptyState title="Nothing open" text="Write down what could go wrong early: late client data, unclear requirements, a key person away..." />
-      ) : (
-        <ul className="space-y-2">
-          {shown.map((r) => (
-            <li key={r.id}>
-              <button
-                type="button"
-                disabled={!manage}
-                onClick={() => setEditing(r)}
-                className="w-full text-left glass rounded-xl p-3 flex gap-3 items-start enabled:hover:border-primary/40"
-              >
-                <span className={cn("h-9 w-9 rounded-lg flex items-center justify-center font-bold flex-shrink-0", scoreClass(r.score))} title={`${r.probability} × ${r.impact}`}>
-                  {r.score}
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className={cn("font-medium", r.status === "closed" && "line-through text-foreground/50")}>{r.title}</span>
-                    <Pill
-                      className={r.kind === "issue" ? "bg-red-500/10 text-red-700 border-red-500/30 dark:text-red-300" : "bg-foreground/5 text-foreground/70 border-foreground/15"}
-                    >
-                      {r.kind === "issue" ? "Issue" : "Risk"}
-                    </Pill>
-                    {r.status === "mitigating" && <Pill className="bg-sky-500/10 text-sky-700 border-sky-500/30 dark:text-sky-300">Being handled</Pill>}
-                  </span>
-                  {r.mitigation && <span className="block text-xs text-foreground/65 mt-1">Plan: {r.mitigation}</span>}
-                  <span className="block text-xs text-foreground/50 mt-0.5">
-                    {r.owner ? `Owner ${r.owner.name}` : "No owner"}
-                    {r.due_date && ` · review by ${fmtDate(r.due_date)}`}
-                  </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {editing && (
-        <FormSheet
-          resource="risks"
-          title={editing === "new" ? "Add a risk or issue" : "Edit"}
-          fields={riskFields}
-          initial={
-            editing === "new"
-              ? riskDefaults()
-              : { ...toValues(riskFields, editing as unknown as Record<string, unknown>), probability: String(editing.probability), impact: String(editing.impact) }
-          }
-          recordId={editing === "new" ? undefined : editing.id}
-          extra={{ project }}
-          deleteText="It is removed. To keep it on record, close it instead."
           onClose={() => setEditing(null)}
         />
       )}

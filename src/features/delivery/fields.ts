@@ -1,5 +1,5 @@
 import type { Field, Values } from "./FormSheet"
-import { APPLIES_TO, MEMBER_ROLES, todayIso, type ProjectTemplate } from "./types"
+import { APPLIES_TO, IMPACT, MEMBER_ROLES, PROBABILITY, RISK_CATEGORIES, RISK_STATUS, todayIso, type ProjectTemplate } from "./types"
 
 /** Template cards for a new project: what each brings, phase by phase */
 export const templateChoices = (templates: ProjectTemplate[]) => [
@@ -88,18 +88,62 @@ export const milestoneFields = (phases: { id: number; name: string }[]): Field[]
   { name: "description", label: "Details", type: "textarea" },
 ]
 
-export const riskFields: Field[] = [
+const CATEGORY_OPTIONS = RISK_CATEGORIES as Record<string, string>
+const RESPONSE_OPTIONS = {
+  reduce: "Reduce: act to make it less likely or smaller",
+  avoid: "Avoid: change the plan so it cannot happen",
+  transfer: "Transfer: contract, insurance, supplier",
+  accept: "Accept: watch it, act if it happens",
+}
+
+/** A project's risk or issue, written as cause → what may happen → effect, with its plan */
+export const riskFields = (phases: { id: number; name: string }[]): Field[] => [
+  { name: "title", label: "Risk", type: "text", required: true, wide: true, placeholder: "e.g. Client sends data late" },
   { name: "kind", label: "Type", type: "select", options: { risk: "Risk (could happen)", issue: "Issue (already happening)" } },
-  { name: "status", label: "Status", type: "select", options: { open: "Open", mitigating: "Being handled", closed: "Closed" } },
-  { name: "title", label: "What", type: "text", required: true, wide: true, placeholder: "e.g. Client sends data late" },
-  { name: "probability", label: "Probability (1–5)", type: "select", options: { 1: "1 · Rare", 2: "2 · Unlikely", 3: "3 · Possible", 4: "4 · Likely", 5: "5 · Almost certain" } },
-  { name: "impact", label: "Impact (1–5)", type: "select", options: { 1: "1 · Minor", 2: "2 · Small", 3: "3 · Moderate", 4: "4 · Major", 5: "5 · Severe" } },
+  { name: "category", label: "Category", type: "select", options: CATEGORY_OPTIONS },
+  { name: "description", label: "Cause and effect", type: "textarea", rows: 2, placeholder: "Because …, … may happen, so that …" },
+  { name: "probability", label: "Probability now", type: "select", options: PROBABILITY },
+  { name: "impact", label: "Impact now", type: "select", options: IMPACT },
   { name: "owner", label: "Owner", type: "person" },
-  { name: "due_date", label: "Review by", type: "date" },
-  { name: "mitigation", label: "What we do about it", type: "textarea" },
-  { name: "description", label: "Details", type: "textarea" },
+  { name: "due_date", label: "Next review", type: "date" },
+  { name: "response", label: "Response", type: "select", options: RESPONSE_OPTIONS, wide: true },
+  { name: "mitigation", label: "Plan to prevent it", type: "textarea", rows: 2 },
+  { name: "contingency", label: "If it happens", type: "textarea", rows: 2, hint: "The fallback plan" },
+  { name: "triggers", label: "Early warning signs", type: "text", wide: true },
+  { name: "target_probability", label: "Probability once the actions are done", type: "select", options: PROBABILITY, allowEmpty: "Not set" },
+  { name: "target_impact", label: "Impact once the actions are done", type: "select", options: IMPACT, allowEmpty: "Not set" },
+  // Only where the project's phases are known (from the register they are left as they are)
+  ...(phases.length
+    ? [{ name: "phase", label: "Phase", type: "select", options: Object.fromEntries(phases.map((p) => [String(p.id), p.name])), allowEmpty: "Whole project" } as Field]
+    : []),
+  { name: "status", label: "Status", type: "select", options: RISK_STATUS },
 ]
-export const riskDefaults = (): Values => ({ kind: "risk", status: "open", probability: "3", impact: "3" })
+export const riskDefaults = (): Values => ({ kind: "risk", status: "open", category: "technical", response: "reduce", probability: "3", impact: "3" })
+
+/** A risk met in many projects, written once */
+export const commonRiskFields = (templates: { id: number; name: string }[]): Field[] => [
+  { name: "title", label: "Risk", type: "text", required: true, wide: true },
+  { name: "category", label: "Category", type: "select", options: CATEGORY_OPTIONS },
+  { name: "response", label: "Usual response", type: "select", options: RESPONSE_OPTIONS },
+  { name: "description", label: "Cause and effect", type: "textarea", rows: 2 },
+  { name: "probability", label: "Usual probability", type: "select", options: PROBABILITY },
+  { name: "impact", label: "Usual impact", type: "select", options: IMPACT },
+  { name: "mitigation", label: "Plan to prevent it", type: "textarea", rows: 2 },
+  { name: "contingency", label: "If it happens", type: "textarea", rows: 2 },
+  { name: "triggers", label: "Early warning signs", type: "text", wide: true },
+  { name: "standard_actions", label: "Standard actions", type: "lines", hint: "One per line. Each project that raises this risk gets these steps in its action plan." },
+  { name: "templates", label: "Add it to new projects made from", type: "checks", options: Object.fromEntries(templates.map((t) => [String(t.id), t.name])) },
+  { name: "lessons", label: "Lessons learned", type: "textarea", rows: 3, hint: "What worked, and what did not, across projects" },
+  { name: "is_active", label: "Offered to projects", type: "switch" },
+]
+
+export const riskActionFields: Field[] = [
+  { name: "title", label: "Action", type: "text", required: true, wide: true, placeholder: "e.g. Send the content checklist" },
+  { name: "owner", label: "Who", type: "person" },
+  { name: "due_date", label: "By when", type: "date" },
+  { name: "status", label: "Status", type: "select", options: { todo: "To do", in_progress: "In progress", done: "Done" } },
+  { name: "note", label: "Note", type: "textarea", rows: 2 },
+]
 
 export const memberFields: Field[] = [
   { name: "user", label: "Team member", type: "person", required: true, allowEmpty: "Choose" },
