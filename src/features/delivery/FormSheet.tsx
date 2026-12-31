@@ -28,6 +28,8 @@ export type Field =
   /** A team member (sends the user id) */
   | (Base & { type: "person"; allowEmpty?: string })
   | (Base & { type: "switch" })
+  /** Pick one from cards that show what each choice brings (e.g. a template and its phases) */
+  | (Base & { type: "cards"; options: { value: string; label: string; detail?: string; meta?: string }[] })
 
 /** API record -> form values (people become their id) */
 export function toValues(fields: Field[], record: Values | null | undefined, defaults: Values = {}): Values {
@@ -48,7 +50,7 @@ function toBody(fields: Field[], values: Values): Values {
     if (f.type === "number" || f.type === "person") body[f.name] = empty ? null : Number(v)
     else if (f.type === "date") body[f.name] = empty ? null : v
     else if (f.type === "switch") body[f.name] = Boolean(v)
-    else if (f.type === "select") body[f.name] = empty ? null : v
+    else if (f.type === "select" || f.type === "cards") body[f.name] = empty ? null : v
     else body[f.name] = typeof v === "string" ? v.trim() : v
   }
   return body
@@ -89,6 +91,33 @@ function Input({ field, values, set }: { field: Field; values: Values; set: (nam
             </option>
           ))}
         </select>
+      )
+    case "cards":
+      return (
+        <span role="radiogroup" aria-label={field.label} className="grid sm:grid-cols-2 gap-2">
+          {field.options.map((o) => {
+            const on = String(value ?? "") === o.value
+            return (
+              <button
+                key={o.value || "none"}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => set(field.name, o.value)}
+                className={cn(
+                  "text-left rounded-xl border p-3 transition-colors",
+                  on ? "border-primary ring-2 ring-primary/30 bg-primary/5" : "border-foreground/15 hover:border-primary/40",
+                )}
+              >
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold text-sm">{o.label}</span>
+                  {o.meta && <span className="text-[11px] text-foreground/50 whitespace-nowrap">{o.meta}</span>}
+                </span>
+                {o.detail && <span className="block text-xs text-foreground/60 mt-1 leading-relaxed">{o.detail}</span>}
+              </button>
+            )
+          })}
+        </span>
       )
     case "switch":
       return (
@@ -175,16 +204,20 @@ export function FormSheet<T = unknown>({
           </SheetHeader>
           <form onSubmit={submit} className="pb-4">
             <div className="grid sm:grid-cols-2 gap-4">
-              {visible.map((field) => (
-                <label key={field.name} className={cn("block min-w-0", (field.wide || field.type === "textarea") && "sm:col-span-2")}>
-                  <span className={cn("block text-sm font-medium", field.hint ? "mb-1" : "mb-1.5")}>
-                    {field.label}
-                    {field.required && " *"}
-                  </span>
-                  {field.hint && <span className="block text-xs text-foreground/50 mb-1.5">{field.hint}</span>}
-                  <Input field={field} values={values} set={set} />
-                </label>
-              ))}
+              {visible.map((field) => {
+                // A group of cards has several controls: a <label> would click the first one
+                const Wrap = field.type === "cards" ? "div" : "label"
+                return (
+                  <Wrap key={field.name} className={cn("block min-w-0", (field.wide || field.type === "textarea" || field.type === "cards") && "sm:col-span-2")}>
+                    <span className={cn("block text-sm font-medium", field.hint ? "mb-1" : "mb-1.5")}>
+                      {field.label}
+                      {field.required && " *"}
+                    </span>
+                    {field.hint && <span className="block text-xs text-foreground/50 mb-1.5">{field.hint}</span>}
+                    <Input field={field} values={values} set={set} />
+                  </Wrap>
+                )
+              })}
             </div>
             {footer}
             <div className="sticky -bottom-6 -mx-6 -mb-6 mt-6 px-6 py-4 bg-background/95 backdrop-blur border-t border-border flex items-center justify-between gap-3">

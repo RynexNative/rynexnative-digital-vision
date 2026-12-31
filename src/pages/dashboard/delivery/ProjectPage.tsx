@@ -1,14 +1,31 @@
 import { useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router-dom"
-import { AlertTriangle, ArrowLeft, CalendarDays, CheckCircle2, ExternalLink, Github, Loader2, Lock, Pencil, Play, RotateCcw, ShieldCheck, SkipForward } from "lucide-react"
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CalendarDays,
+  CheckCircle2,
+  ExternalLink,
+  Github,
+  LayoutTemplate,
+  ListOrdered,
+  Loader2,
+  Lock,
+  Pencil,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  SkipForward,
+} from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { usePermissions } from "@/features/dashboard/access"
 import { buttonGhost, buttonPrimary, inputClass } from "@/features/dashboard/styles"
 import { ErrorState, FilterTabs, ListSkeleton, Pill } from "@/features/dashboard/ui"
 import { useAction, useProject } from "@/features/delivery/api"
 import { DocumentList } from "@/features/delivery/documents"
-import { phasePlanFields, projectFields } from "@/features/delivery/fields"
+import { phaseFields, projectFields } from "@/features/delivery/fields"
 import { FormSheet, toValues } from "@/features/delivery/FormSheet"
+import { NoPhases, PhaseEditor, SaveAsTemplate } from "@/features/delivery/phases"
 import { ReportList } from "@/features/delivery/reports"
 import { HealthPill, Lines, PhaseStepper, Progress } from "@/features/delivery/ui"
 import { ActivityFeed, MilestoneList, RiskRegister, TaskBoard, TeamList } from "@/features/delivery/work"
@@ -42,7 +59,7 @@ function SignoffDialog({ phase, onClose }: { phase: Phase; onClose: () => void }
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Sign off {phase.label}?</DialogTitle>
+          <DialogTitle>Sign off {phase.name}?</DialogTitle>
           <DialogDescription>The phase gate is passed: the phase is closed with your name and today's date, and the next phase starts.</DialogDescription>
         </DialogHeader>
         <label className="block">
@@ -61,7 +78,7 @@ function SignoffDialog({ phase, onClose }: { phase: Phase; onClose: () => void }
                 { id: phase.id, action: "signoff", body: { note } },
                 {
                   onSuccess: () => {
-                    toast({ title: `${phase.label} signed off ✅` })
+                    toast({ title: `${phase.name} signed off ✅` })
                     onClose()
                   },
                   onError: (error) => toast({ variant: "destructive", title: "Not signed off", description: serverMessage(error, "Please try again.") }),
@@ -106,7 +123,7 @@ function PhasePanel({ project, phase }: { project: Project; phase: Phase }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold flex items-center gap-2">
-              {phase.label}
+              {phase.name}
               <Pill className={status.className}>{status.label}</Pill>
             </h2>
             <p className="text-sm text-foreground/60 mt-1 flex flex-wrap gap-x-4 gap-y-1">
@@ -118,12 +135,13 @@ function PhasePanel({ project, phase }: { project: Project; phase: Phase }) {
               {phase.started_on && <span>Started {fmtDate(phase.started_on)}</span>}
               {phase.completed_on && <span>Signed off {fmtDate(phase.completed_on)}</span>}
             </p>
+            {phase.description && <p className="text-sm text-foreground/70 mt-1.5">{phase.description}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
             {manage && (
               <button type="button" onClick={() => setPlanning(true)} className={buttonGhost}>
                 <Pencil className="h-4 w-4" />
-                Plan dates
+                Edit phase
               </button>
             )}
             {manage && phase.status === "not_started" && (
@@ -172,7 +190,7 @@ function PhasePanel({ project, phase }: { project: Project; phase: Phase }) {
             {approve && ready && (
               <button type="button" onClick={() => setSigning(true)} className={cn(buttonPrimary, "mt-3")}>
                 <ShieldCheck className="h-4 w-4" />
-                Sign off {phase.label}
+                Sign off {phase.name}
               </button>
             )}
           </div>
@@ -191,7 +209,7 @@ function PhasePanel({ project, phase }: { project: Project; phase: Phase }) {
       {signing && <SignoffDialog phase={phase} onClose={() => setSigning(false)} />}
       {asking && (
         <ReasonDialog
-          title={asking === "skip" ? `${phase.label}: not needed?` : `Reopen ${phase.label}?`}
+          title={asking === "skip" ? `${phase.name}: not needed?` : `Reopen ${phase.name}?`}
           description={
             asking === "skip"
               ? "The phase no longer counts towards progress or gates. The reason is kept."
@@ -208,9 +226,9 @@ function PhasePanel({ project, phase }: { project: Project; phase: Phase }) {
       {planning && (
         <FormSheet
           resource="phases"
-          title={`Plan ${phase.label}`}
-          fields={phasePlanFields}
-          initial={toValues(phasePlanFields, phase as unknown as Record<string, unknown>)}
+          title={`Plan ${phase.name}`}
+          fields={phaseFields}
+          initial={toValues(phaseFields, phase as unknown as Record<string, unknown>)}
           recordId={phase.id}
           onClose={() => setPlanning(false)}
         />
@@ -236,7 +254,7 @@ function Overview({ project, onTab }: { project: Project; onTab: (t: Tab) => voi
         </div>
       )}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat label="Progress" value={`${project.progress}%`} sub={project.current_phase?.label ?? (project.status === "completed" ? "Completed" : "—")} />
+        <Stat label="Progress" value={`${project.progress}%`} sub={project.current_phase?.name ?? (project.status === "completed" ? "Completed" : "—")} />
         <Stat
           label="Documents"
           value={`${c.documents_done}/${c.documents_required}`}
@@ -296,6 +314,10 @@ function Overview({ project, onTab }: { project: Project; onTab: (t: Tab) => voi
             <span className="capitalize">{project.priority}</span>
           </p>
           <p className="flex justify-between gap-3">
+            <span className="text-foreground/60">Template</span>
+            <span className="text-right">{project.template_name ?? "None (own phases)"}</span>
+          </p>
+          <p className="flex justify-between gap-3">
             <span className="text-foreground/60">Phase gates</span>
             <span>{project.enforce_gates ? "Strict" : "Advisory"}</span>
           </p>
@@ -352,6 +374,8 @@ export default function ProjectPage() {
   const { data: project, isLoading, isError, refetch } = useProject(id)
   const [picked, setPicked] = useState<number | null>(null)
   const [editing, setEditing] = useState(false)
+  const [phasesOpen, setPhasesOpen] = useState(false)
+  const [templating, setTemplating] = useState(false)
   const { data: clients = [] } = useOpsList<OpsClient>("clients", {}, editing)
 
   if (isLoading) return <ListSkeleton rows={4} />
@@ -382,28 +406,51 @@ export default function ProjectPage() {
             </span>
           </div>
         </div>
-        {can("delivery.manage") && (
-          <button type="button" onClick={() => setEditing(true)} className={buttonGhost}>
-            <Pencil className="h-4 w-4" />
-            Edit project
-          </button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {can("delivery.approve") && phases.length > 0 && (
+            <button type="button" onClick={() => setTemplating(true)} className={buttonGhost} title="Reuse these phases and documents for the next similar project">
+              <LayoutTemplate className="h-4 w-4" />
+              Save as template
+            </button>
+          )}
+          {can("delivery.manage") && (
+            <button type="button" onClick={() => setEditing(true)} className={buttonGhost}>
+              <Pencil className="h-4 w-4" />
+              Edit project
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="glass rounded-2xl p-3 sm:p-4 mb-5">
-        <div className="flex items-center justify-between text-sm mb-2">
-          <span className="font-semibold">{project.progress}% complete</span>
-          <span className="text-foreground/60">Tap a phase for its documents and gate</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm mb-2">
+          <span className="font-semibold">
+            {project.progress}% complete
+            {project.template_name && <span className="font-normal text-foreground/55"> · {project.template_name}</span>}
+          </span>
+          <span className="flex items-center gap-3">
+            {phases.length > 0 && <span className="text-foreground/60 hidden sm:inline">Tap a phase for its documents and gate</span>}
+            {can("delivery.manage") && phases.length > 0 && (
+              <button type="button" onClick={() => setPhasesOpen(true)} className="inline-flex items-center gap-1.5 text-primary font-medium min-h-9">
+                <ListOrdered className="h-4 w-4" />
+                Edit phases
+              </button>
+            )}
+          </span>
         </div>
         <Progress value={project.progress} tone={project.health} className="mb-3" />
-        <PhaseStepper
-          phases={phases}
-          active={tab === "phases" ? phase?.id : undefined}
-          onPick={(p) => {
-            setPicked(p.id)
-            setTab("phases")
-          }}
-        />
+        {phases.length > 0 ? (
+          <PhaseStepper
+            phases={phases}
+            active={tab === "phases" ? phase?.id : undefined}
+            onPick={(p) => {
+              setPicked(p.id)
+              setTab("phases")
+            }}
+          />
+        ) : (
+          <NoPhases project={project} />
+        )}
       </div>
 
       <div className="mb-5">
@@ -424,6 +471,7 @@ export default function ProjectPage() {
 
       {tab === "overview" && <Overview project={project} onTab={setTab} />}
       {tab === "phases" && phase && <PhasePanel project={project} phase={phase} />}
+      {tab === "phases" && !phase && <p className="text-sm text-foreground/60">No phases: choose a template or add a phase above.</p>}
       {tab === "documents" && <DocumentList project={project.id} phases={phases} />}
       {tab === "work" && (
         <div className="space-y-8">
@@ -445,6 +493,8 @@ export default function ProjectPage() {
         </div>
       )}
 
+      {phasesOpen && <PhaseEditor project={project} onClose={() => setPhasesOpen(false)} />}
+      {templating && <SaveAsTemplate project={project} onClose={() => setTemplating(false)} />}
       {editing && (
         <FormSheet
           resource="projects"

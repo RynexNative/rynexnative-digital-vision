@@ -4,7 +4,7 @@ import { AlertTriangle, BookOpenCheck, Briefcase, CalendarClock, ClipboardCheck,
 import { usePermissions } from "@/features/dashboard/access"
 import { buttonGhost, buttonPrimary } from "@/features/dashboard/styles"
 import { EmptyState, ErrorState, FilterTabs, ListSkeleton, PageHeader, Pill, SearchInput } from "@/features/dashboard/ui"
-import { useDeliveryOverview, useProjects } from "@/features/delivery/api"
+import { useDeliveryOverview, useProjects, useTemplates } from "@/features/delivery/api"
 import { projectDefaults, projectFields } from "@/features/delivery/fields"
 import { FormSheet } from "@/features/delivery/FormSheet"
 import { HealthPill, Progress } from "@/features/delivery/ui"
@@ -54,7 +54,7 @@ function ProjectCard({ p }: { p: Project }) {
       </div>
       <div className="mt-3">
         <div className="flex justify-between text-xs mb-1">
-          <span className="text-foreground/70">{p.current_phase ? p.current_phase.label : p.status === "completed" ? "All phases done" : "—"}</span>
+          <span className="text-foreground/70">{p.current_phase ? p.current_phase.name : p.status === "completed" ? "All phases done" : "—"}</span>
           <span className="font-semibold tabular-nums">{p.progress}%</span>
         </div>
         <Progress value={p.progress} tone={p.health} />
@@ -89,6 +89,7 @@ export default function DeliveryPage() {
   const { data: overview } = useDeliveryOverview()
   const { data, isLoading, isError, refetch } = useProjects({ status: filter === "all" ? "" : filter, kind, q })
   const { data: clients = [] } = useOpsList<OpsClient>("clients", {}, creating)
+  const { data: templates } = useTemplates(true)
   const set = (key: string, value: string) =>
     setParams(
       (current) => {
@@ -106,9 +107,9 @@ export default function DeliveryPage() {
         subtitle="Our own and client projects, phase by phase: documents, approvals, tasks, risks and reports."
         action={
           <div className="flex flex-wrap gap-2">
-            <Link to="/admin/delivery/standards" className={buttonGhost}>
+            <Link to="/admin/delivery/templates" className={buttonGhost}>
               <BookOpenCheck className="h-4 w-4" />
-              Document standard
+              Templates & documents
             </Link>
             {can("delivery.manage") && (
               <button type="button" onClick={() => setCreating(true)} className={buttonPrimary}>
@@ -259,16 +260,17 @@ export default function DeliveryPage() {
         </div>
       )}
 
-      {creating && (
+      {creating && templates && (
         <FormSheet<Project>
           resource="projects"
           title="New project"
-          description="It gets the seven phases (initiation → closure) and the documents our standard asks for: concept note, SRS, SDD, test plan, user manual and more."
+          description="Choose how it runs: a website, a system, an app, a security assessment, a training... Each template brings its own phases and the documents they need."
           fields={projectFields(
             clients.map((c) => ({ id: c.id, name: c.name })),
             true,
+            templates,
           )}
-          initial={projectDefaults()}
+          initial={{ ...projectDefaults(), template: String(templates[0]?.id ?? "") }}
           submitLabel="Create project"
           onSaved={(p) => navigate(`/admin/delivery/${p.id}`)}
           onClose={() => setCreating(false)}

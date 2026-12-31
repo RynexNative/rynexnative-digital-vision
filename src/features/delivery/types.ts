@@ -2,7 +2,6 @@ import type { Person } from "@/features/accounts/types"
 
 export type ProjectStatus = "planning" | "active" | "on_hold" | "completed" | "cancelled"
 export type Health = "on_track" | "at_risk" | "off_track"
-export type PhaseKey = "initiation" | "requirements" | "design" | "development" | "testing" | "deployment" | "closure"
 export type PhaseStatus = "not_started" | "in_progress" | "completed" | "skipped"
 export type DocStatus = "missing" | "draft" | "in_review" | "approved" | "changes" | "not_needed"
 export type TaskStatus = "todo" | "in_progress" | "review" | "done"
@@ -25,8 +24,9 @@ export type Counts = {
 
 export type Phase = {
   id: number
-  key: PhaseKey
-  label: string
+  project: string
+  name: string
+  description: string
   order: number
   status: PhaseStatus
   status_label: string
@@ -72,7 +72,9 @@ export type Project = {
   live_url: string
   enforce_gates: boolean
   progress: number
-  current_phase: { key: PhaseKey; label: string; status: PhaseStatus } | null
+  template: number | null
+  template_name: string | null
+  current_phase: { id: number; name: string; status: PhaseStatus } | null
   counts: Counts
   suggested_health: { health: Health; reasons: string[] }
   created_at: string
@@ -101,7 +103,7 @@ export type ProjectDocument = {
   id: number
   project: string
   phase: number
-  phase_key: PhaseKey
+  phase_name: string
   doc_type: number | null
   title: string
   description: string
@@ -194,15 +196,32 @@ export type DocumentType = {
   id: number
   key: string
   name: string
-  phase: PhaseKey
-  phase_label: string
   description: string
-  required: boolean
-  applies_to: "all" | "client" | "internal"
   template_url: string
   sort_order: number
   is_active: boolean
+  /** Templates that ask for it */
+  used_in: string[]
 }
+
+export type AppliesTo = "all" | "client" | "internal"
+
+export type TemplateDocument = { id: number; phase: number; doc_type: number; name: string; description: string; required: boolean; applies_to: AppliesTo; order: number }
+export type TemplatePhase = { id: number; template: number; name: string; description: string; order: number; documents: TemplateDocument[] }
+export type ProjectTemplate = {
+  id: number
+  name: string
+  description: string
+  methodology: "waterfall" | "agile" | "hybrid"
+  sort_order: number
+  is_active: boolean
+  phases: TemplatePhase[]
+  projects: number
+  created_at: string
+  updated_at: string
+}
+
+export const APPLIES_TO: Record<AppliesTo, string> = { all: "All projects", client: "Client projects only", internal: "Our own projects only" }
 
 export type Overview = {
   by_status: Record<ProjectStatus, number>
@@ -215,16 +234,6 @@ export type Overview = {
 }
 
 export type PersonOption = { id: number; username: string; name: string }
-
-export const PHASES: { key: PhaseKey; label: string }[] = [
-  { key: "initiation", label: "Initiation" },
-  { key: "requirements", label: "Requirements" },
-  { key: "design", label: "Design" },
-  { key: "development", label: "Development" },
-  { key: "testing", label: "Testing & QA" },
-  { key: "deployment", label: "Deployment" },
-  { key: "closure", label: "Handover & closure" },
-]
 
 export const STATUS: Record<ProjectStatus, { label: string; className: string }> = {
   planning: { label: "Planning", className: "bg-sky-500/10 text-sky-700 border-sky-500/30 dark:text-sky-300" },
