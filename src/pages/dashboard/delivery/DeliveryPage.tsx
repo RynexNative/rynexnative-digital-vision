@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
-import { AlertTriangle, BookOpenCheck, Briefcase, CalendarClock, ClipboardCheck, ListTodo, Plus } from "lucide-react"
+import { AlertTriangle, BookOpenCheck, Briefcase, CalendarClock, ClipboardCheck, ListTodo, Plus, ShieldAlert } from "lucide-react"
 import { usePermissions } from "@/features/dashboard/access"
 import { buttonGhost, buttonPrimary } from "@/features/dashboard/styles"
 import { EmptyState, ErrorState, FilterTabs, ListSkeleton, PageHeader, Pill, SearchInput } from "@/features/dashboard/ui"
@@ -107,6 +107,10 @@ export default function DeliveryPage() {
         subtitle="Our own and client projects, phase by phase: documents, approvals, tasks, risks and reports."
         action={
           <div className="flex flex-wrap gap-2">
+            <Link to="/admin/delivery/risks" className={buttonGhost}>
+              <ShieldAlert className="h-4 w-4" />
+              Risk register
+            </Link>
             <Link to="/admin/delivery/templates" className={buttonGhost}>
               <BookOpenCheck className="h-4 w-4" />
               Templates & documents

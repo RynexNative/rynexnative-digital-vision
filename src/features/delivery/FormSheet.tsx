@@ -30,6 +30,10 @@ export type Field =
   | (Base & { type: "switch" })
   /** Pick one from cards that show what each choice brings (e.g. a template and its phases) */
   | (Base & { type: "cards"; options: { value: string; label: string; detail?: string; meta?: string }[] })
+  /** A list of short texts, one per line (e.g. action steps) */
+  | (Base & { type: "lines"; rows?: number; placeholder?: string })
+  /** Several choices ticked (sends the list of keys) */
+  | (Base & { type: "checks"; options: Record<string, string> })
 
 /** API record -> form values (people become their id) */
 export function toValues(fields: Field[], record: Values | null | undefined, defaults: Values = {}): Values {
@@ -37,7 +41,9 @@ export function toValues(fields: Field[], record: Values | null | undefined, def
   if (!record) return values
   for (const f of fields) {
     const v = record[f.name]
-    values[f.name] = f.type === "person" ? ((v as { id?: number } | null)?.id ?? "") : (v ?? (f.type === "switch" ? false : ""))
+    if (f.type === "lines") values[f.name] = Array.isArray(v) ? v.join("\n") : ""
+    else if (f.type === "checks") values[f.name] = Array.isArray(v) ? v.map(String) : []
+    else values[f.name] = f.type === "person" ? ((v as { id?: number } | null)?.id ?? "") : (v ?? (f.type === "switch" ? false : ""))
   }
   return values
 }
@@ -51,6 +57,12 @@ function toBody(fields: Field[], values: Values): Values {
     else if (f.type === "date") body[f.name] = empty ? null : v
     else if (f.type === "switch") body[f.name] = Boolean(v)
     else if (f.type === "select" || f.type === "cards") body[f.name] = empty ? null : v
+    else if (f.type === "lines")
+      body[f.name] = String(v ?? "")
+        .split("\n")
+        .map((x) => x.trim())
+        .filter(Boolean)
+    else if (f.type === "checks") body[f.name] = Array.isArray(v) ? v.map((x) => (/^\d+$/.test(String(x)) ? Number(x) : x)) : []
     else body[f.name] = typeof v === "string" ? v.trim() : v
   }
   return body
@@ -70,6 +82,42 @@ function Input({ field, values, set }: { field: Field; values: Values; set: (nam
           className={cn(inputClass, "resize-y text-sm")}
         />
       )
+    case "lines":
+      return (
+        <textarea
+          rows={field.rows ?? 4}
+          value={String(value ?? "")}
+          placeholder={field.placeholder}
+          onChange={(e) => set(field.name, e.target.value)}
+          className={cn(inputClass, "resize-y text-sm")}
+        />
+      )
+    case "checks": {
+      const picked = Array.isArray(value) ? value.map(String) : []
+      return (
+        <span className="flex flex-wrap gap-2">
+          {Object.entries(field.options).map(([k, label]) => {
+            const on = picked.includes(k)
+            return (
+              <button
+                key={k}
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                onClick={() => set(field.name, on ? picked.filter((x) => x !== k) : [...picked, k])}
+                className={cn(
+                  "min-h-9 px-3 rounded-full border text-sm",
+                  on ? "border-primary bg-primary/10 text-primary font-medium" : "border-foreground/15 text-foreground/70 hover:border-primary/40",
+                )}
+              >
+                {on ? "✓ " : ""}
+                {label}
+              </button>
+            )
+          })}
+        </span>
+      )
+    }
     case "select":
       return (
         <select required={field.required} value={String(value ?? "")} onChange={(e) => set(field.name, e.target.value)} className={inputClass}>
@@ -153,6 +201,7 @@ export function FormSheet<T = unknown>({
   extra,
   onClose,
   onSaved,
+  onDeleted,
   deleteText,
   footer,
   submitLabel,
@@ -167,6 +216,7 @@ export function FormSheet<T = unknown>({
   extra?: Values
   onClose: () => void
   onSaved?: (saved: T) => void
+  onDeleted?: () => void
   deleteText?: string
   footer?: ReactNode
   submitLabel?: string
@@ -206,9 +256,15 @@ export function FormSheet<T = unknown>({
             <div className="grid sm:grid-cols-2 gap-4">
               {visible.map((field) => {
                 // A group of cards has several controls: a <label> would click the first one
-                const Wrap = field.type === "cards" ? "div" : "label"
+                const Wrap = field.type === "cards" || field.type === "checks" ? "div" : "label"
                 return (
-                  <Wrap key={field.name} className={cn("block min-w-0", (field.wide || field.type === "textarea" || field.type === "cards") && "sm:col-span-2")}>
+                  <Wrap
+                    key={field.name}
+                    className={cn(
+                      "block min-w-0",
+                      (field.wide || field.type === "textarea" || field.type === "cards" || field.type === "lines" || field.type === "checks") && "sm:col-span-2",
+                    )}
+                  >
                     <span className={cn("block text-sm font-medium", field.hint ? "mb-1" : "mb-1.5")}>
                       {field.label}
                       {field.required && " *"}
@@ -262,6 +318,7 @@ export function FormSheet<T = unknown>({
                   onSuccess: () => {
                     toast({ title: "Deleted" })
                     onClose()
+                    onDeleted?.()
                   },
                   onError: (error) => toast({ variant: "destructive", title: "Not deleted", description: serverMessage(error, "Please try again.") }),
                 })

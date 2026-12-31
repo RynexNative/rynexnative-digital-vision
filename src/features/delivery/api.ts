@@ -1,7 +1,25 @@
 import { useMutation } from "@tanstack/react-query"
 import { query, useDashboardQuery, useInvalidate } from "@/features/dashboard/api"
 import { dashboardFile, dashboardRequest, dashboardUpload } from "@/lib/api"
-import type { Activity, DocumentType, Milestone, Overview, PersonOption, Phase, Project, ProjectDocument, ProjectTemplate, ReportDraft, Risk, StatusReport, Task } from "./types"
+import type {
+  Activity,
+  CommonRisk,
+  DocumentType,
+  Milestone,
+  Overview,
+  PersonOption,
+  Phase,
+  Project,
+  ProjectDocument,
+  ProjectTemplate,
+  ReportDraft,
+  Risk,
+  RiskAction,
+  RiskSummary,
+  RiskUpdate,
+  StatusReport,
+  Task,
+} from "./types"
 
 const key = (...parts: unknown[]) => ["dashboard", "delivery", ...parts]
 
@@ -11,7 +29,14 @@ export const useProject = (id: string) => useDashboardQuery<Project>(key("projec
 export const useProjectDocuments = (project: string) => useDashboardQuery<ProjectDocument[]>(key("documents", project), `/delivery/documents/${query({ project })}`)
 export const useMilestones = (project: string) => useDashboardQuery<Milestone[]>(key("milestones", project), `/delivery/milestones/${query({ project })}`)
 export const useTasks = (project: string) => useDashboardQuery<Task[]>(key("tasks", project), `/delivery/tasks/${query({ project })}`)
-export const useRisks = (project: string) => useDashboardQuery<Risk[]>(key("risks", project), `/delivery/risks/${query({ project })}`)
+export const useRisks = (params: Record<string, string>) => useDashboardQuery<Risk[]>(key("risks", params), `/delivery/risks/${query(params)}`)
+export const useRiskHistory = (id: number) => useDashboardQuery<RiskUpdate[]>(key("risk-history", id), `/delivery/risks/${id}/history/`)
+export const useRiskSummary = (project?: string) =>
+  useDashboardQuery<RiskSummary>(key("risk-summary", project ?? ""), `/delivery/risks/summary/${query(project ? { project } : {})}`)
+export const useRiskActions = (params: Record<string, string>) => useDashboardQuery<RiskAction[]>(key("risk-actions", params), `/delivery/risk-actions/${query(params)}`)
+export const useCommonRisks = (activeOnly = false) => useDashboardQuery<CommonRisk[]>(key("common-risks", activeOnly), `/delivery/common-risks/${activeOnly ? "?active=1" : ""}`)
+export const useCommonRisk = (id: string) => useDashboardQuery<CommonRisk>(key("common-risk", id), `/delivery/common-risks/${id}/`)
+export const useCommonRiskOccurrences = (id: string) => useDashboardQuery<Risk[]>(key("common-risk-occurrences", id), `/delivery/common-risks/${id}/occurrences/`)
 export const useReports = (project: string) => useDashboardQuery<StatusReport[]>(key("reports", project), `/delivery/reports/${query({ project })}`)
 export const useReport = (id: string) => useDashboardQuery<StatusReport>(key("report", id), `/delivery/reports/${id}/`)
 export const useReportDraft = (project: string, enabled: boolean) =>
@@ -23,7 +48,20 @@ export const useTemplate = (id: string) => useDashboardQuery<ProjectTemplate>(ke
 export const usePeople = () => useDashboardQuery<PersonOption[]>(key("people"), "/delivery/people/")
 
 export type Resource =
-  "projects" | "phases" | "documents" | "document-types" | "templates" | "template-phases" | "template-documents" | "members" | "milestones" | "tasks" | "risks" | "reports"
+  | "projects"
+  | "phases"
+  | "documents"
+  | "document-types"
+  | "templates"
+  | "template-phases"
+  | "template-documents"
+  | "members"
+  | "milestones"
+  | "tasks"
+  | "risks"
+  | "risk-actions"
+  | "common-risks"
+  | "reports"
 
 /** Any change touches progress, health and the history: refresh all delivery data */
 function useDone() {

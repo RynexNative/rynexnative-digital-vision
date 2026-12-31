@@ -20,6 +20,9 @@ export type Counts = {
   risks_open: number
   issues_open: number
   risks_high: number
+  risk_actions_open?: number
+  risk_actions_overdue?: number
+  risk_reviews_due?: number
 }
 
 export type Phase = {
@@ -146,21 +149,128 @@ export type Task = {
   created_at: string
 }
 
+export type RiskCategory = "technical" | "scope" | "schedule" | "cost" | "client" | "people" | "security" | "legal" | "quality" | "external"
+export type RiskResponse = "reduce" | "avoid" | "transfer" | "accept"
+export type RiskStatus = "open" | "mitigating" | "closed"
+
+export const RISK_CATEGORIES: Record<RiskCategory, string> = {
+  technical: "Technical",
+  scope: "Scope & requirements",
+  schedule: "Schedule",
+  cost: "Cost & payment",
+  client: "Client & stakeholders",
+  people: "People & skills",
+  security: "Security & data",
+  legal: "Legal & compliance",
+  quality: "Quality",
+  external: "Suppliers & external",
+}
+export const RISK_RESPONSES: Record<RiskResponse, string> = { reduce: "Reduce", avoid: "Avoid", transfer: "Transfer", accept: "Accept" }
+export const RISK_STATUS: Record<RiskStatus, string> = { open: "Open", mitigating: "Being handled", closed: "Closed" }
+export const PROBABILITY = { 1: "1 · Rare", 2: "2 · Unlikely", 3: "3 · Possible", 4: "4 · Likely", 5: "5 · Almost certain" }
+export const IMPACT = { 1: "1 · Minor", 2: "2 · Small", 3: "3 · Moderate", 4: "4 · Major", 5: "5 · Severe" }
+
+export type RiskAction = {
+  id: number
+  risk: number
+  risk_title: string
+  project: string
+  project_code: string
+  title: string
+  owner: Person | null
+  due_date: string | null
+  status: "todo" | "in_progress" | "done"
+  note: string
+  done_on: string | null
+  overdue: boolean
+  created_at: string
+}
+
 export type Risk = {
   id: number
   project: string
+  project_code: string
+  project_name: string
+  common_risk: number | null
+  common_risk_title: string | null
+  phase: number | null
+  phase_name: string | null
   kind: "risk" | "issue"
+  category: RiskCategory
+  category_label: string
   title: string
   description: string
+  triggers: string
   probability: number
   impact: number
   score: number
+  response: RiskResponse
+  response_label: string
   mitigation: string
+  contingency: string
+  target_probability: number | null
+  target_impact: number | null
+  target_score: number | null
   owner: Person | null
-  status: "open" | "mitigating" | "closed"
+  raised_by: Person | null
+  status: RiskStatus
   due_date: string | null
+  review_due: boolean
+  occurred_on: string | null
   created_at: string
   closed_on: string | null
+  actions: RiskAction[]
+  actions_open: number
+  actions_overdue: number
+}
+
+export type RiskUpdate = {
+  id: number
+  user: Person | null
+  kind: "risk" | "issue"
+  status: RiskStatus
+  probability: number
+  impact: number
+  score: number
+  note: string
+  created_at: string
+}
+
+export type CommonRisk = {
+  id: number
+  title: string
+  category: RiskCategory
+  category_label: string
+  description: string
+  triggers: string
+  response: RiskResponse
+  response_label: string
+  mitigation: string
+  contingency: string
+  standard_actions: string[]
+  probability: number
+  impact: number
+  score: number
+  lessons: string
+  templates: number[]
+  template_names: string[]
+  is_active: boolean
+  stats: { projects: number; open: number; occurred: number; average_score: number | null; highest_score: number | null }
+  created_at: string
+  updated_at: string
+}
+
+export type RiskSummary = {
+  risks_open: number
+  issues_open: number
+  high: number
+  reviews_due: number
+  no_owner: number
+  actions_open: number
+  actions_overdue: number
+  /** heat[impact - 1][probability - 1] */
+  heat: number[][]
+  by_category: { category: RiskCategory; label: string; count: number }[]
 }
 
 export type ReportSnapshot = Partial<Counts> & {
@@ -231,6 +341,7 @@ export type Overview = {
   my_tasks: { id: number; title: string; status: TaskStatus; due_date: string | null; project: string; project_code: string }[]
   late_milestones: { id: number; title: string; due_date: string; project: string; project_code: string; project_name: string }[]
   tasks_overdue: number
+  risk_actions_overdue?: number
 }
 
 export type PersonOption = { id: number; username: string; name: string }

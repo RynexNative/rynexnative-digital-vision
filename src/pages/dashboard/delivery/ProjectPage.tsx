@@ -28,7 +28,8 @@ import { FormSheet, toValues } from "@/features/delivery/FormSheet"
 import { NoPhases, PhaseEditor, SaveAsTemplate } from "@/features/delivery/phases"
 import { ReportList } from "@/features/delivery/reports"
 import { HealthPill, Lines, PhaseStepper, Progress } from "@/features/delivery/ui"
-import { ActivityFeed, MilestoneList, RiskRegister, TaskBoard, TeamList } from "@/features/delivery/work"
+import { ActivityFeed, MilestoneList, TaskBoard, TeamList } from "@/features/delivery/work"
+import { ProjectRisks } from "@/features/delivery/risks"
 import { HEALTH, PHASE_STATUS, STATUS, fmtDate, type Phase, type Project } from "@/features/delivery/types"
 import { ReasonDialog } from "@/features/farm/ReasonDialog"
 import { useOpsList } from "@/features/operations/api"
@@ -262,7 +263,12 @@ function Overview({ project, onTab }: { project: Project; onTab: (t: Tab) => voi
           tone={c.documents_changes ? "warn" : undefined}
         />
         <Stat label="Tasks" value={`${c.tasks_done}/${c.tasks_total}`} sub={c.tasks_overdue ? `${c.tasks_overdue} overdue` : "done"} tone={c.tasks_overdue ? "warn" : undefined} />
-        <Stat label="Risks & issues" value={c.risks_open + c.issues_open} sub={c.risks_high ? `${c.risks_high} high` : "open"} tone={c.risks_high ? "bad" : undefined} />
+        <Stat
+          label="Risks & issues"
+          value={c.risks_open + c.issues_open}
+          sub={[c.risks_high ? `${c.risks_high} high` : "open", c.risk_actions_overdue ? `${c.risk_actions_overdue} action(s) late` : ""].filter(Boolean).join(" · ")}
+          tone={c.risks_high ? "bad" : c.risk_actions_overdue ? "warn" : undefined}
+        />
       </div>
       <div className="grid lg:grid-cols-3 gap-4">
         <section className="glass rounded-2xl p-4 lg:col-span-2 space-y-4">
@@ -479,7 +485,7 @@ export default function ProjectPage() {
           <MilestoneList project={project.id} phases={phases} />
         </div>
       )}
-      {tab === "risks" && <RiskRegister project={project.id} />}
+      {tab === "risks" && <ProjectRisks project={project.id} phases={phases} />}
       {tab === "reports" && <ReportList project={project.id} />}
       {tab === "team" && (
         <div className="grid lg:grid-cols-2 gap-6">
