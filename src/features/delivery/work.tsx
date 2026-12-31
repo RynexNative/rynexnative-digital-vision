@@ -11,7 +11,7 @@ import { memberFields, milestoneFields, riskDefaults, riskFields, taskDefaults, 
 import { FormSheet, toValues } from "./FormSheet"
 import { TASK_STATUS, fmtDate, todayIso, type Member, type Milestone, type Phase, type Risk, type Task, type TaskStatus } from "./types"
 
-const phaseList = (phases: Phase[]) => phases.map((p) => ({ id: p.id, label: p.label }))
+const phaseList = (phases: Phase[]) => phases.map((p) => ({ id: p.id, name: p.name }))
 
 /* ------------------------------------------------------------------ tasks */
 

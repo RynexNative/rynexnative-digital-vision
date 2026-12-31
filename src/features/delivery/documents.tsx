@@ -433,7 +433,7 @@ export function DocumentList({ project, phases, phase }: { project: string; phas
                 <div key={p.id}>
                   {!phase && (
                     <h3 className="text-sm font-semibold mb-2 flex items-center justify-between">
-                      <span>{p.label}</span>
+                      <span>{p.name}</span>
                       <span className="text-xs font-normal text-foreground/55">
                         {done}/{required.length} required approved
                       </span>

@@ -60,7 +60,7 @@ export function PhaseStepper({ phases, onPick, active }: { phases: Phase[]; onPi
                 >
                   {done ? <Check className="h-3.5 w-3.5" /> : skipped ? <Minus className="h-3.5 w-3.5" /> : i + 1}
                 </span>
-                <span className={cn("text-xs font-semibold leading-tight", skipped && "line-through text-foreground/40")}>{p.label}</span>
+                <span className={cn("text-xs font-semibold leading-tight", skipped && "line-through text-foreground/40")}>{p.name}</span>
               </span>
               <span className="mt-2 block h-1 rounded-full bg-foreground/10 overflow-hidden">
                 <span className={cn("block h-full", done ? "bg-emerald-500" : "bg-primary")} style={{ width: `${p.progress}%` }} />

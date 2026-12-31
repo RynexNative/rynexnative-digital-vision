@@ -1,11 +1,31 @@
 import type { Field, Values } from "./FormSheet"
-import { MEMBER_ROLES, PHASES, todayIso } from "./types"
+import { APPLIES_TO, MEMBER_ROLES, todayIso, type ProjectTemplate } from "./types"
 
-const phaseOptions = Object.fromEntries(PHASES.map((p) => [p.key, p.label]))
+/** Template cards for a new project: what each brings, phase by phase */
+export const templateChoices = (templates: ProjectTemplate[]) => [
+  ...templates.map((t) => ({
+    value: String(t.id),
+    label: t.name,
+    meta: `${t.phases.length} phases`,
+    detail: t.phases.map((p) => p.name).join(" → ") || t.description,
+  })),
+  { value: "", label: "No template", meta: "add phases later", detail: "Start empty and add your own phases, or run it as a small job measured by its tasks." },
+]
 
-export const projectFields = (clients: { id: string; name: string }[], isNew: boolean): Field[] => [
+export const projectFields = (clients: { id: string; name: string }[], isNew: boolean, templates: ProjectTemplate[] = []): Field[] => [
   { name: "name", label: "Project name", type: "text", required: true, wide: true, placeholder: "e.g. School management system for Mlimani Academy" },
-  ...(isNew ? [{ name: "kind", label: "Type", type: "select", options: { client: "Client project", internal: "Our own project (product, website, tool)" } } as Field] : []),
+  ...(isNew
+    ? [
+        { name: "kind", label: "Type", type: "select", options: { client: "Client project", internal: "Our own project (product, website, tool)" } } as Field,
+        {
+          name: "template",
+          label: "How will it run?",
+          type: "cards",
+          hint: "The template gives the project its phases and the documents each one needs. You can still add, rename, reorder or remove phases afterwards.",
+          options: templateChoices(templates),
+        } as Field,
+      ]
+    : []),
   {
     name: "client",
     label: "Client",
@@ -48,22 +68,22 @@ export const projectDefaults = (): Values => ({
   start_date: todayIso(),
 })
 
-export const taskFields = (phases: { id: number; label: string }[]): Field[] => [
+export const taskFields = (phases: { id: number; name: string }[]): Field[] => [
   { name: "title", label: "Task", type: "text", required: true, wide: true },
   { name: "assignee", label: "Who", type: "person" },
   { name: "due_date", label: "Due", type: "date" },
   { name: "status", label: "Status", type: "select", options: { todo: "To do", in_progress: "In progress", review: "In review", done: "Done" } },
   { name: "priority", label: "Priority", type: "select", options: { low: "Low", medium: "Medium", high: "High" } },
-  { name: "phase", label: "Phase", type: "select", allowEmpty: "—", options: Object.fromEntries(phases.map((p) => [String(p.id), p.label])) },
+  { name: "phase", label: "Phase", type: "select", allowEmpty: "—", options: Object.fromEntries(phases.map((p) => [String(p.id), p.name])) },
   { name: "description", label: "Details", type: "textarea" },
 ]
 export const taskDefaults = (): Values => ({ status: "todo", priority: "medium" })
 
-export const milestoneFields = (phases: { id: number; label: string }[]): Field[] => [
+export const milestoneFields = (phases: { id: number; name: string }[]): Field[] => [
   { name: "title", label: "Milestone", type: "text", required: true, wide: true, placeholder: "e.g. Prototype approved, System live" },
   { name: "due_date", label: "Due", type: "date" },
   { name: "completed_on", label: "Reached on", type: "date", hint: "Leave empty until reached" },
-  { name: "phase", label: "Phase", type: "select", allowEmpty: "—", options: Object.fromEntries(phases.map((p) => [String(p.id), p.label])) },
+  { name: "phase", label: "Phase", type: "select", allowEmpty: "—", options: Object.fromEntries(phases.map((p) => [String(p.id), p.name])) },
   { name: "is_payment", label: "Payment milestone", type: "switch", hint: "The client pays when this is reached" },
   { name: "description", label: "Details", type: "textarea" },
 ]
@@ -86,16 +106,18 @@ export const memberFields: Field[] = [
   { name: "role", label: "Role", type: "select", options: MEMBER_ROLES },
 ]
 
-export const documentFields = (phases: { id: number; label: string }[]): Field[] => [
+export const documentFields = (phases: { id: number; name: string }[]): Field[] => [
   { name: "title", label: "Document", type: "text", required: true, wide: true },
-  { name: "phase", label: "Phase", type: "select", required: true, options: Object.fromEntries(phases.map((p) => [String(p.id), p.label])) },
+  { name: "phase", label: "Phase", type: "select", required: true, options: Object.fromEntries(phases.map((p) => [String(p.id), p.name])) },
   { name: "owner", label: "Prepared by", type: "person" },
   { name: "due_date", label: "Due", type: "date" },
   { name: "required", label: "Required for the phase gate", type: "switch" },
   { name: "description", label: "What it should contain", type: "textarea" },
 ]
 
-export const phasePlanFields: Field[] = [
+export const phaseFields: Field[] = [
+  { name: "name", label: "Phase", type: "text", required: true, wide: true, placeholder: "e.g. Data migration, Pilot, SEO & analytics" },
+  { name: "description", label: "What happens in it", type: "text", wide: true },
   { name: "planned_start", label: "Planned start", type: "date" },
   { name: "planned_end", label: "Planned end", type: "date" },
 ]
@@ -103,13 +125,41 @@ export const phasePlanFields: Field[] = [
 export const documentTypeFields: Field[] = [
   { name: "name", label: "Document", type: "text", required: true, wide: true },
   { name: "key", label: "Short code", type: "text", required: true, hint: "Lower case, no spaces, e.g. data_protection_plan" },
-  { name: "phase", label: "Phase", type: "select", options: phaseOptions },
-  { name: "applies_to", label: "For", type: "select", options: { all: "All projects", client: "Client projects only", internal: "Our own projects only" } },
-  { name: "sort_order", label: "Order", type: "number" },
-  { name: "required", label: "Required for the phase gate", type: "switch" },
+  { name: "sort_order", label: "Order in the library", type: "number" },
   { name: "is_active", label: "In use", type: "switch", hint: "Off: new projects no longer get it" },
   { name: "template_url", label: "Template link", type: "url", wide: true, placeholder: "https://docs.google.com/..." },
   { name: "description", label: "What it should contain", type: "textarea", rows: 4 },
+]
+
+export const templateFields: Field[] = [
+  { name: "name", label: "Template", type: "text", required: true, wide: true, placeholder: "e.g. E-commerce website, ERP implementation" },
+  { name: "description", label: "When to use it", type: "textarea", rows: 2 },
+  { name: "methodology", label: "Way of working", type: "select", options: { waterfall: "Waterfall (phase by phase)", agile: "Agile (sprints)", hybrid: "Hybrid" } },
+  { name: "sort_order", label: "Order in the list", type: "number" },
+  { name: "is_active", label: "Offered for new projects", type: "switch" },
+]
+
+export const templatePhaseFields: Field[] = [
+  { name: "name", label: "Phase", type: "text", required: true, wide: true },
+  { name: "description", label: "What happens in it", type: "text", wide: true },
+]
+
+export const templateDocumentFields = (library: { id: number; name: string }[], isNew: boolean): Field[] => [
+  ...(isNew
+    ? [
+        {
+          name: "doc_type",
+          label: "Document",
+          type: "select",
+          required: true,
+          allowEmpty: "Choose from the library",
+          options: Object.fromEntries(library.map((d) => [String(d.id), d.name])),
+          wide: true,
+        } as Field,
+      ]
+    : []),
+  { name: "applies_to", label: "For", type: "select", options: APPLIES_TO },
+  { name: "required", label: "Required for the phase gate", type: "switch" },
 ]
 
 export const reportFields: Field[] = [

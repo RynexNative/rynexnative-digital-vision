@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
 import { query, useDashboardQuery, useInvalidate } from "@/features/dashboard/api"
 import { dashboardFile, dashboardRequest, dashboardUpload } from "@/lib/api"
-import type { Activity, DocumentType, Milestone, Overview, PersonOption, Phase, Project, ProjectDocument, ReportDraft, Risk, StatusReport, Task } from "./types"
+import type { Activity, DocumentType, Milestone, Overview, PersonOption, Phase, Project, ProjectDocument, ProjectTemplate, ReportDraft, Risk, StatusReport, Task } from "./types"
 
 const key = (...parts: unknown[]) => ["dashboard", "delivery", ...parts]
 
@@ -18,9 +18,12 @@ export const useReportDraft = (project: string, enabled: boolean) =>
   useDashboardQuery<ReportDraft>(key("report-draft", project), `/delivery/reports/draft/${query({ project })}`, enabled)
 export const useActivity = (project: string) => useDashboardQuery<Activity[]>(key("activity", project), `/delivery/activity/${query({ project })}`)
 export const useDocumentTypes = () => useDashboardQuery<DocumentType[]>(key("document-types"), "/delivery/document-types/")
+export const useTemplates = (activeOnly = false) => useDashboardQuery<ProjectTemplate[]>(key("templates", activeOnly), `/delivery/templates/${activeOnly ? "?active=1" : ""}`)
+export const useTemplate = (id: string) => useDashboardQuery<ProjectTemplate>(key("template", id), `/delivery/templates/${id}/`)
 export const usePeople = () => useDashboardQuery<PersonOption[]>(key("people"), "/delivery/people/")
 
-export type Resource = "projects" | "phases" | "documents" | "document-types" | "members" | "milestones" | "tasks" | "risks" | "reports"
+export type Resource =
+  "projects" | "phases" | "documents" | "document-types" | "templates" | "template-phases" | "template-documents" | "members" | "milestones" | "tasks" | "risks" | "reports"
 
 /** Any change touches progress, health and the history: refresh all delivery data */
 function useDone() {
@@ -45,7 +48,7 @@ export function useRemove(resource: Resource) {
   })
 }
 
-/** A phase or document step: start, signoff, skip, reopen / submit, review, not_needed, reinstate, finalize */
+/** A step on a record: start, signoff, skip, reopen, move / submit, review, not_needed, reinstate / finalize / apply_template, save_as_template / duplicate */
 export function useAction<T = unknown>(resource: Resource) {
   const done = useDone()
   return useMutation({

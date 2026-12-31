@@ -77,7 +77,8 @@ const BillingPage = lazyWithReload(() => import("./BillingPage"))
 const DeliveryPage = lazyWithReload(() => import("./delivery/DeliveryPage"))
 const DeliveryProjectPage = lazyWithReload(() => import("./delivery/ProjectPage"))
 const DeliveryReportPage = lazyWithReload(() => import("./delivery/ReportPrintPage"))
-const DeliveryStandardsPage = lazyWithReload(() => import("./delivery/StandardsPage"))
+const DeliveryTemplatesPage = lazyWithReload(() => import("./delivery/TemplatesPage"))
+const DeliveryTemplatePage = lazyWithReload(() => import("./delivery/TemplatePage"))
 const DocumentPage = lazyWithReload(() => import("./DocumentPage"))
 const InsightsPage = lazyWithReload(() => import("./InsightsPage"))
 const SettingsPage = lazyWithReload(() => import("./SettingsPage"))
@@ -393,7 +394,9 @@ function Shell() {
               <Route path="operations" element={<Guard perm="operations.view"><OperationsPage /></Guard>} />
               <Route path="clients" element={<Guard perm="operations.view"><ClientsPage /></Guard>} />
               <Route path="delivery" element={<Guard perm="delivery.view"><DeliveryPage /></Guard>} />
-              <Route path="delivery/standards" element={<Guard perm="delivery.view"><DeliveryStandardsPage /></Guard>} />
+              <Route path="delivery/templates" element={<Guard perm="delivery.view"><DeliveryTemplatesPage /></Guard>} />
+              <Route path="delivery/templates/:id" element={<Guard perm="delivery.view"><DeliveryTemplatePage /></Guard>} />
+              <Route path="delivery/standards" element={<Navigate to="/admin/delivery/templates" replace />} />
               <Route path="delivery/reports/:id" element={<Guard perm="delivery.view"><DeliveryReportPage /></Guard>} />
               <Route path="delivery/:id" element={<Guard perm="delivery.view"><DeliveryProjectPage /></Guard>} />
               <Route path="support" element={<Guard perm="operations.view"><SupportPage /></Guard>} />
