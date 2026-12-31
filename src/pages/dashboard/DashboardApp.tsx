@@ -41,6 +41,7 @@ import {
   Users,
   Syringe,
   Home,
+  FolderKanban,
 } from "lucide-react"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useCurrentUser, useLogout, useStats } from "@/features/dashboard/api"
@@ -73,6 +74,10 @@ const DomainsPage = lazyWithReload(() => import("./DomainsPage"))
 const ServersPage = lazyWithReload(() => import("./ServersPage"))
 const SubscriptionsPage = lazyWithReload(() => import("./SubscriptionsPage"))
 const BillingPage = lazyWithReload(() => import("./BillingPage"))
+const DeliveryPage = lazyWithReload(() => import("./delivery/DeliveryPage"))
+const DeliveryProjectPage = lazyWithReload(() => import("./delivery/ProjectPage"))
+const DeliveryReportPage = lazyWithReload(() => import("./delivery/ReportPrintPage"))
+const DeliveryStandardsPage = lazyWithReload(() => import("./delivery/StandardsPage"))
 const DocumentPage = lazyWithReload(() => import("./DocumentPage"))
 const InsightsPage = lazyWithReload(() => import("./InsightsPage"))
 const SettingsPage = lazyWithReload(() => import("./SettingsPage"))
@@ -234,6 +239,7 @@ function Shell() {
     { group: "Sales", to: "/admin/requests", label: "Requests", perm: "requests.view", icon: <Inbox className="h-5 w-5" />, badge: stats?.packages?.inquiries_new },
     { group: "Sales", to: "/admin/billing", label: "Quotes & invoices", short: "Invoices", perm: "billing.view", icon: <FileText className="h-5 w-5" /> },
     { group: "Operations", to: "/admin/operations", label: "Operations", perm: "operations.view", icon: <Activity className="h-5 w-5" />, badge: stats?.operations?.attention },
+    { group: "Operations", to: "/admin/delivery", label: "Project delivery", short: "Delivery", perm: "delivery.view", icon: <FolderKanban className="h-5 w-5" /> },
     { group: "", to: "/admin/insights", label: "Insights", perm: "insights.view", icon: <BarChart3 className="h-5 w-5" /> },
     { group: "Content & events", to: "/admin/events", label: "Events", perm: "events.view", icon: <CalendarDays className="h-5 w-5" />, badge: stats?.events?.to_verify },
     { group: "Sales", to: "/admin/estimates", label: "Estimates", perm: "requests.view", icon: <Calculator className="h-5 w-5" />, badge: stats?.estimates?.new },
@@ -386,6 +392,10 @@ function Shell() {
               <Route path="requests" element={<Guard perm="requests.view"><PackageRequestsPage /></Guard>} />
               <Route path="operations" element={<Guard perm="operations.view"><OperationsPage /></Guard>} />
               <Route path="clients" element={<Guard perm="operations.view"><ClientsPage /></Guard>} />
+              <Route path="delivery" element={<Guard perm="delivery.view"><DeliveryPage /></Guard>} />
+              <Route path="delivery/standards" element={<Guard perm="delivery.view"><DeliveryStandardsPage /></Guard>} />
+              <Route path="delivery/reports/:id" element={<Guard perm="delivery.view"><DeliveryReportPage /></Guard>} />
+              <Route path="delivery/:id" element={<Guard perm="delivery.view"><DeliveryProjectPage /></Guard>} />
               <Route path="support" element={<Guard perm="operations.view"><SupportPage /></Guard>} />
               <Route path="domains" element={<Guard perm="operations.view"><DomainsPage /></Guard>} />
               <Route path="servers" element={<Guard perm="operations.view"><ServersPage /></Guard>} />
