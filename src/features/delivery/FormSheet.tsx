@@ -1,0 +1,244 @@
+import { useState, type ReactNode } from "react"
+import { Loader2, Trash2 } from "lucide-react"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Switch } from "@/components/ui/switch"
+import { buttonPrimary, inputClass } from "@/features/dashboard/styles"
+import { useToast } from "@/hooks/use-toast"
+import { serverMessage, validationMessage } from "@/lib/api"
+import { cn } from "@/lib/utils"
+import { usePeople, useRemove, useSave, type Resource } from "./api"
+
+export type Values = Record<string, unknown>
+
+type Base = { name: string; label: string; hint?: string; required?: boolean; wide?: boolean; showIf?: (v: Values) => boolean }
+export type Field =
+  | (Base & { type: "text" | "date" | "number" | "url"; placeholder?: string })
+  | (Base & { type: "textarea"; rows?: number; placeholder?: string })
+  | (Base & { type: "select"; options: Record<string, string>; allowEmpty?: string })
+  /** A team member (sends the user id) */
+  | (Base & { type: "person"; allowEmpty?: string })
+  | (Base & { type: "switch" })
+
+/** API record -> form values (people become their id) */
+export function toValues(fields: Field[], record: Values | null | undefined, defaults: Values = {}): Values {
+  const values: Values = { ...defaults }
+  if (!record) return values
+  for (const f of fields) {
+    const v = record[f.name]
+    values[f.name] = f.type === "person" ? ((v as { id?: number } | null)?.id ?? "") : (v ?? (f.type === "switch" ? false : ""))
+  }
+  return values
+}
+
+function toBody(fields: Field[], values: Values): Values {
+  const body: Values = {}
+  for (const f of fields) {
+    const v = values[f.name]
+    const empty = v === "" || v === null || v === undefined
+    if (f.type === "number" || f.type === "person") body[f.name] = empty ? null : Number(v)
+    else if (f.type === "date") body[f.name] = empty ? null : v
+    else if (f.type === "switch") body[f.name] = Boolean(v)
+    else if (f.type === "select") body[f.name] = empty ? null : v
+    else body[f.name] = typeof v === "string" ? v.trim() : v
+  }
+  return body
+}
+
+function Input({ field, values, set }: { field: Field; values: Values; set: (name: string, v: unknown) => void }) {
+  const value = values[field.name]
+  const { data: people = [] } = usePeople()
+  switch (field.type) {
+    case "textarea":
+      return (
+        <textarea
+          rows={field.rows ?? 3}
+          value={String(value ?? "")}
+          placeholder={field.placeholder}
+          onChange={(e) => set(field.name, e.target.value)}
+          className={cn(inputClass, "resize-y text-sm")}
+        />
+      )
+    case "select":
+      return (
+        <select required={field.required} value={String(value ?? "")} onChange={(e) => set(field.name, e.target.value)} className={inputClass}>
+          {field.allowEmpty !== undefined && <option value="">{field.allowEmpty}</option>}
+          {Object.entries(field.options).map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
+        </select>
+      )
+    case "person":
+      return (
+        <select required={field.required} value={String(value ?? "")} onChange={(e) => set(field.name, e.target.value)} className={inputClass}>
+          <option value="">{field.allowEmpty ?? "Nobody yet"}</option>
+          {people.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      )
+    case "switch":
+      return (
+        <span className="flex items-center gap-3 h-[46px]">
+          <Switch checked={Boolean(value)} onCheckedChange={(v) => set(field.name, v)} />
+          <span className="text-sm text-foreground/70">{value ? "Yes" : "No"}</span>
+        </span>
+      )
+    default:
+      return (
+        <input
+          type={field.type}
+          inputMode={field.type === "number" ? "numeric" : undefined}
+          min={field.type === "number" ? 0 : undefined}
+          required={field.required}
+          value={String(value ?? "")}
+          placeholder={field.placeholder}
+          onChange={(e) => set(field.name, e.target.value)}
+          className={inputClass}
+        />
+      )
+  }
+}
+
+/** A side sheet with a form: create or edit one delivery record. */
+export function FormSheet<T = unknown>({
+  resource,
+  title,
+  description,
+  fields,
+  initial,
+  recordId,
+  extra,
+  onClose,
+  onSaved,
+  deleteText,
+  footer,
+  submitLabel,
+}: {
+  resource: Resource
+  title: string
+  description?: string
+  fields: Field[]
+  initial: Values
+  recordId?: number | string
+  /** Sent but not shown (e.g. the project) */
+  extra?: Values
+  onClose: () => void
+  onSaved?: (saved: T) => void
+  deleteText?: string
+  footer?: ReactNode
+  submitLabel?: string
+}) {
+  const { toast } = useToast()
+  const save = useSave<T>(resource)
+  const remove = useRemove(resource)
+  const [values, setValues] = useState<Values>(initial)
+  const [confirm, setConfirm] = useState(false)
+  const set = (name: string, v: unknown) => setValues((current) => ({ ...current, [name]: v }))
+  const visible = fields.filter((f) => !f.showIf || f.showIf(values))
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    save.mutate(
+      { id: recordId, data: { ...toBody(visible, values), ...extra } },
+      {
+        onSuccess: (saved) => {
+          toast({ title: recordId ? "Saved ✅" : "Added ✅" })
+          onSaved?.(saved)
+          onClose()
+        },
+        onError: (error) => toast({ variant: "destructive", title: "Not saved", description: validationMessage(error) ?? serverMessage(error, "Please try again.") }),
+      },
+    )
+  }
+
+  return (
+    <>
+      <Sheet open onOpenChange={(o) => !o && onClose()}>
+        <SheetContent side="right" className="w-full sm:max-w-2xl overflow-y-auto">
+          <SheetHeader className="mb-6 text-left pr-10">
+            <SheetTitle>{title}</SheetTitle>
+            {description && <SheetDescription>{description}</SheetDescription>}
+          </SheetHeader>
+          <form onSubmit={submit} className="pb-4">
+            <div className="grid sm:grid-cols-2 gap-4">
+              {visible.map((field) => (
+                <label key={field.name} className={cn("block min-w-0", (field.wide || field.type === "textarea") && "sm:col-span-2")}>
+                  <span className={cn("block text-sm font-medium", field.hint ? "mb-1" : "mb-1.5")}>
+                    {field.label}
+                    {field.required && " *"}
+                  </span>
+                  {field.hint && <span className="block text-xs text-foreground/50 mb-1.5">{field.hint}</span>}
+                  <Input field={field} values={values} set={set} />
+                </label>
+              ))}
+            </div>
+            {footer}
+            <div className="sticky -bottom-6 -mx-6 -mb-6 mt-6 px-6 py-4 bg-background/95 backdrop-blur border-t border-border flex items-center justify-between gap-3">
+              {recordId && deleteText ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirm(true)}
+                  className="h-11 px-3 rounded-xl text-sm font-medium text-red-600 hover:bg-red-500/10 inline-flex items-center gap-1.5"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete
+                </button>
+              ) : (
+                <span />
+              )}
+              <div className="flex gap-2">
+                <button type="button" onClick={onClose} className="h-11 px-4 rounded-xl glass font-medium">
+                  Cancel
+                </button>
+                <button type="submit" disabled={save.isPending} className={buttonPrimary}>
+                  {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {submitLabel ?? (recordId ? "Save" : "Add")}
+                </button>
+              </div>
+            </div>
+          </form>
+        </SheetContent>
+      </Sheet>
+      <AlertDialog open={confirm} onOpenChange={setConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete?</AlertDialogTitle>
+            <AlertDialogDescription>{deleteText}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700 text-white"
+              onClick={() =>
+                recordId !== undefined &&
+                remove.mutate(recordId, {
+                  onSuccess: () => {
+                    toast({ title: "Deleted" })
+                    onClose()
+                  },
+                  onError: (error) => toast({ variant: "destructive", title: "Not deleted", description: serverMessage(error, "Please try again.") }),
+                })
+              }
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  )
+}

@@ -99,6 +99,34 @@ export async function dashboardRequest<T>(path: string, { method = "GET", body }
   }
 }
 
+/** Sends a form with files (multipart) to /api/dashboard/<path>; allows up to 2 minutes for big files. */
+export async function dashboardUpload<T>(path: string, form: FormData, retried = false): Promise<T> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), 120000)
+  try {
+    const response = await fetch(`${API_URL}/api/dashboard${path}`, {
+      method: "POST",
+      credentials: "include",
+      // No Content-Type: the browser sets multipart with its boundary
+      headers: { Accept: "application/json", "X-CSRFToken": await getCsrfToken() },
+      body: form,
+      signal: controller.signal,
+    })
+    const data = response.status === 204 ? null : await response.json().catch(() => null)
+    if (!response.ok) {
+      const error = new ApiError(response.status, data)
+      if (!retried && isCsrfFailure(error)) {
+        csrfToken = null
+        return dashboardUpload<T>(path, form, true)
+      }
+      throw error
+    }
+    return data as T
+  } finally {
+    window.clearTimeout(timer)
+  }
+}
+
 /** Downloads a file (e.g. a PDF) from /api/dashboard/<path> with the login cookie. */
 export async function dashboardFile(path: string): Promise<Blob> {
   const response = await fetch(`${API_URL}/api/dashboard${path}`, { credentials: "include" })

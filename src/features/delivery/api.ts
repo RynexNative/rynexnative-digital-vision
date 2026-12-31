@@ -1,0 +1,86 @@
+import { useMutation } from "@tanstack/react-query"
+import { query, useDashboardQuery, useInvalidate } from "@/features/dashboard/api"
+import { dashboardFile, dashboardRequest, dashboardUpload } from "@/lib/api"
+import type { Activity, DocumentType, Milestone, Overview, PersonOption, Phase, Project, ProjectDocument, ReportDraft, Risk, StatusReport, Task } from "./types"
+
+const key = (...parts: unknown[]) => ["dashboard", "delivery", ...parts]
+
+export const useDeliveryOverview = () => useDashboardQuery<Overview>(key("overview"), "/delivery/projects/overview/")
+export const useProjects = (params: Record<string, string>) => useDashboardQuery<Project[]>(key("projects", params), `/delivery/projects/${query(params)}`)
+export const useProject = (id: string) => useDashboardQuery<Project>(key("project", id), `/delivery/projects/${id}/`)
+export const useProjectDocuments = (project: string) => useDashboardQuery<ProjectDocument[]>(key("documents", project), `/delivery/documents/${query({ project })}`)
+export const useMilestones = (project: string) => useDashboardQuery<Milestone[]>(key("milestones", project), `/delivery/milestones/${query({ project })}`)
+export const useTasks = (project: string) => useDashboardQuery<Task[]>(key("tasks", project), `/delivery/tasks/${query({ project })}`)
+export const useRisks = (project: string) => useDashboardQuery<Risk[]>(key("risks", project), `/delivery/risks/${query({ project })}`)
+export const useReports = (project: string) => useDashboardQuery<StatusReport[]>(key("reports", project), `/delivery/reports/${query({ project })}`)
+export const useReport = (id: string) => useDashboardQuery<StatusReport>(key("report", id), `/delivery/reports/${id}/`)
+export const useReportDraft = (project: string, enabled: boolean) =>
+  useDashboardQuery<ReportDraft>(key("report-draft", project), `/delivery/reports/draft/${query({ project })}`, enabled)
+export const useActivity = (project: string) => useDashboardQuery<Activity[]>(key("activity", project), `/delivery/activity/${query({ project })}`)
+export const useDocumentTypes = () => useDashboardQuery<DocumentType[]>(key("document-types"), "/delivery/document-types/")
+export const usePeople = () => useDashboardQuery<PersonOption[]>(key("people"), "/delivery/people/")
+
+export type Resource = "projects" | "phases" | "documents" | "document-types" | "members" | "milestones" | "tasks" | "risks" | "reports"
+
+/** Any change touches progress, health and the history: refresh all delivery data */
+function useDone() {
+  const invalidate = useInvalidate()
+  return () => invalidate("delivery")
+}
+
+export function useSave<T = unknown>(resource: Resource) {
+  const done = useDone()
+  return useMutation({
+    mutationFn: ({ id, data }: { id?: number | string; data: Record<string, unknown> }) =>
+      id ? dashboardRequest<T>(`/delivery/${resource}/${id}/`, { method: "PATCH", body: data }) : dashboardRequest<T>(`/delivery/${resource}/`, { method: "POST", body: data }),
+    onSuccess: done,
+  })
+}
+
+export function useRemove(resource: Resource) {
+  const done = useDone()
+  return useMutation({
+    mutationFn: (id: number | string) => dashboardRequest<void>(`/delivery/${resource}/${id}/`, { method: "DELETE" }),
+    onSuccess: done,
+  })
+}
+
+/** A phase or document step: start, signoff, skip, reopen / submit, review, not_needed, reinstate, finalize */
+export function useAction<T = unknown>(resource: Resource) {
+  const done = useDone()
+  return useMutation({
+    mutationFn: ({ id, action, body }: { id: number | string; action: string; body?: Record<string, unknown> }) =>
+      dashboardRequest<T>(`/delivery/${resource}/${id}/${action}/`, { method: "POST", body: body ?? {} }),
+    onSuccess: done,
+  })
+}
+
+export function useUpload() {
+  const done = useDone()
+  return useMutation({
+    mutationFn: ({ document, file, link, note, submit }: { document: number; file?: File | null; link?: string; note: string; submit: boolean }) => {
+      const form = new FormData()
+      if (file) form.append("file", file)
+      if (link) form.append("link", link)
+      form.append("note", note)
+      form.append("submit", submit ? "true" : "false")
+      return dashboardUpload<ProjectDocument>(`/delivery/documents/${document}/upload/`, form)
+    },
+    onSuccess: done,
+  })
+}
+
+/** Saves a version's file to the computer (downloaded with the login, never through a public link) */
+export async function downloadVersion(versionId: number, name: string) {
+  const blob = await dashboardFile(`/delivery/versions/${versionId}/download/`)
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = name || "document"
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+
+export type { Phase }
