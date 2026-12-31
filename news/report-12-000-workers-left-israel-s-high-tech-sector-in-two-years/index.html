@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <!-- # Ownership & legal issures -->
+  <meta name="author" content="Casto S Shirima">
+  <meta name="copyright" content="2024 rynexnative">
+
+  <!-- Fonts are served from this site (no extra connection to Google before the first paint).
+       Inter is one variable file for every weight; Poppins only in the weights headings use. -->
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(/fonts/inter-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+    @font-face { font-family: 'Poppins'; font-style: normal; font-display: swap; font-weight: 600; src: url(/fonts/poppins-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+    @font-face { font-family: 'Poppins'; font-style: normal; font-display: swap; font-weight: 700; src: url(/fonts/poppins-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+    @font-face { font-family: 'Poppins'; font-style: normal; font-display: swap; font-weight: 800; src: url(/fonts/poppins-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  </style>
+
+  <!-- The API serves the home page sections; open the connection early -->
+  <link rel="preconnect" href="https://api.rynexnative.com" crossorigin>
+
+  <!-- # Favicon main ico -->
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+
+  <!-- PNG fallback for modern browsers -->
+  <link rel="icon" type="image/png" href="/logo.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="/logo.png" sizes="192x192">
+  
+  <!-- Apple devices -->
+  <link rel="apple-touch-icon" href="/logo.png">
+
+
+  <!-- # http-equiv -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <!-- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none';"> -->
+
+
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+
+  <!-- Meta Description -->
+  
+
+  <!-- Meta Keywords -->
+  <meta name="keywords" content="Web development in Tanzania, 
+    Full-stack developer Africa,
+    Modern website development,
+    Custom software solutions,    
+    Tech company in East Africa,    
+    Scalable digital platforms,    
+    Secure web applications,
+    Ethical hacking training Tanzania,
+    Learn ethical hacking online,
+    Cybersecurity experts in Africa,
+    Penetration testing services,
+    Secure coding practices,
+    Ethical hacker for hire,
+    Digital security consulting,
+    Professional website design,
+    Software system development,    
+    IT consulting Tanzania,    
+    Custom tech solutions,    
+    Business automation software,    
+    Web app design and development,    
+    Cloud-based systems for businesses,
+    Coding for youth in Africa,
+    Programming mentorship Tanzania,    
+    Digital skills empowerment,    
+    Learn full-stack development,    
+    IT training programs in East Africa,
+    RynexNative company,
+    RynexNative services,    
+    Future of tech in Africa,    
+    Innovative tech company,    
+    Tech for Africa's growth,
+    rynex, Tanzania, Kenya, Uganda, Yiiti">
+
+  <!-- Robots -->
+  
+
+  <!-- News feed for readers and Google -->
+  <link rel="alternate" type="application/rss+xml" title="RynexNative News" href="/rss.xml">
+
+  <!-- Canonical URL -->
+  
+
+  <!-- # Open Graph for social sharing -->
+  
+  
+  
+  
+  
+
+  
+
+  <!-- # Twitter Card -->
+  
+  
+  
+  
+  <!--  -->
+
+  <!-- # Custom Meta -->
+  <meta name="app-version" content="2.1.1">
+
+  <!-- # JSON-LD Schema -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "name": "Rynexnative",
+          "url": "https://rynexnative.com",
+          "logo": "https://rynexnative.com/logo.png",
+          "image":"https://rynexnative.com/logo.png",
+          "sameAs": [
+            "https://www.instagram.com/rynexnative"
+          ],
+          "description": "Your product deserves better. Work with RynexNative for clean, efficient, and user-focused software development. Let RynexNative handle your code while you focus on growth. Get cutting-edge apps, modern designs & expert tech support now. RynexNative is where creativity meets logic.",
+          "founder": {
+            "@type": "Person",
+            "name": "Casto S. Shirima"
+          },
+          "foundingDate": "2021-05-01",
+          "foundingLocation": {
+            "@type": "Place",
+            "name": "Dodoma, Tanzania"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Dodoma mjini, miyuji, mwatano center",
+            "addressLocality": "Dodoma",
+            "addressRegion": "Dodoma",
+            "postalCode": "",
+            "addressCountry": "TZ"
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+255687544999",
+            "contactType": "Customer Support",
+            "areaServed": "TZ",
+            "availableLanguage": ["en", "sw"]
+          },
+          "email": "info@rynexnative.com",
+          "telephone": "+255687544999",
+          "legalName": "Rynexnative",
+          "numberOfEmployees": 15,
+          "slogan": "Innovation and Security at Every Step — The Mark of a Nation."
+        },
+        {
+          "@type": "WebSite",
+          "name": "Rynexnative",
+          "alternateName": [
+            "RynexNative Technologies",
+            "RynexNative",
+            "RynexNative Lab",
+            "RynexNative Systems"
+          ],
+          "url": "https://rynexnative.com/"
+        },
+        {
+          "@type": "ImageObject",
+          "@id": "https://rynexnative.com/logo.png",
+          "url": "https://rynexnative.com/logo.png",
+          "width": 500,
+          "height": 500,
+          "caption": "Rynexnative Logo"
+        }
+      ]
+    }
+    </script>
+    
+  <script type="module" crossorigin src="/assets/index-BY67lAnj.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-3ybHayD8.css">
+
+  <title>Report: 12,000 Workers Left Israel’s High-Tech Sector in Two Years | RynexNative News</title>
+  <meta name="description" content="Around 12,000 employees left Israel’s high-tech sector over the past two years, according to a report by technology recruitment firm Ethosia.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://rynexnative.com/news/report-12-000-workers-left-israel-s-high-tech-sector-in-two-years/">
+  <meta property="og:site_name" content="RynexNative">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Report: 12,000 Workers Left Israel’s High-Tech Sector in Two Years | RynexNative News">
+  <meta property="og:description" content="Around 12,000 employees left Israel’s high-tech sector over the past two years, according to a report by technology recruitment firm Ethosia.">
+  <meta property="og:url" content="https://rynexnative.com/news/report-12-000-workers-left-israel-s-high-tech-sector-in-two-years/">
+  <meta property="og:image" content="https://res.cloudinary.com/v4ao9agc/image/upload/f_auto,q_auto,c_limit,w_1200/v1798637802/rynexnative/q0yps0dk0how3posyxvc.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Report: 12,000 Workers Left Israel’s High-Tech Sector in Two Years | RynexNative News">
+  <meta name="twitter:description" content="Around 12,000 employees left Israel’s high-tech sector over the past two years, according to a report by technology recruitment firm Ethosia.">
+  <meta name="twitter:image" content="https://res.cloudinary.com/v4ao9agc/image/upload/f_auto,q_auto,c_limit,w_1200/v1798637802/rynexnative/q0yps0dk0how3posyxvc.jpg">
+  <meta property="article:published_time" content="2026-12-30T16:43:48.888384+03:00">
+  <meta property="article:modified_time" content="2026-12-30T16:43:48.888483+03:00">
+  <meta property="article:section" content="Announcement">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","mainEntityOfPage":{"@type":"WebPage","@id":"https://rynexnative.com/news/report-12-000-workers-left-israel-s-high-tech-sector-in-two-years/"},"headline":"Report: 12,000 Workers Left Israel’s High-Tech Sector in Two Years","description":"Around 12,000 employees left Israel’s high-tech sector over the past two years, according to a report by technology recruitment firm Ethosia.","image":["https://res.cloudinary.com/v4ao9agc/image/upload/f_auto,q_auto,c_limit,w_1200/v1798637802/rynexnative/q0yps0dk0how3posyxvc.jpg"],"datePublished":"2026-12-30T16:43:48.888384+03:00","dateModified":"2026-12-30T16:43:48.888483+03:00","articleSection":"Announcement","author":{"@type":"Organization","name":"RynexNative","url":"https://rynexnative.com"},"publisher":{"@type":"Organization","name":"RynexNative","url":"https://rynexnative.com","logo":{"@type":"ImageObject","url":"https://rynexnative.com/logo.png"}}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rynexnative.com/"},{"@type":"ListItem","position":2,"name":"News","item":"https://rynexnative.com/news/"},{"@type":"ListItem","position":3,"name":"Report: 12,000 Workers Left Israel’s High-Tech Sector in Two Years","item":"https://rynexnative.com/news/report-12-000-workers-left-israel-s-high-tech-sector-in-two-years/"}]}</script>
+</head>
+
+<body>
+  <div id="root"><div class="prerendered max-w-3xl mx-auto px-4 pt-32 pb-16"><article>
+<p><a href="/news/">News</a> · Announcement · <time datetime="2026-12-30T16:43:48.888384+03:00">30 December 2026</time></p>
+<h1>Report: 12,000 Workers Left Israel’s High-Tech Sector in Two Years</h1>
+<p><strong>Around 12,000 employees left Israel’s high-tech sector over the past two years, according to a report by technology recruitment firm Ethosia.</strong></p>
+<img src="https://res.cloudinary.com/v4ao9agc/image/upload/f_auto,q_auto,c_limit,w_1200/v1798637802/rynexnative/q0yps0dk0how3posyxvc.jpg" alt="Report: 12,000 Workers Left Israel’s High-Tech Sector in Two Years" width="1200" style="max-width:100%;height:auto;border-radius:1rem">
+<p>The report found that Israel&#39;s high-tech workforce has shrunk by about 12,000 people, roughly 2.9%, over two years. Employment went from about 417,000 in 2024 to 409,000 in 2025, and then to about 405,100 in 2026. Newsru.co.il also reported it, noting that this is the first time Ethosia&#39;s data, which goes back to 2019, shows the sector declining two years in a row.</p>
+<p>Ethosia&#39;s CEO, Eyal Solomon, said the findings show that the economic success of Israeli tech is not translating into more jobs. Capital raising and exits have recovered, but the job market keeps shrinking.</p>
+<p>The report also shows that the problem is more about hiring than people quitting. In 2026, about 15% of high-tech employees left their jobs, but only about 13% were hired. Globes reported that high-tech was the only sector in the economy where the layoff rate was higher than the resignation rate in 2026.</p>
+<p>One important point: the 12,000 figure is a net decline in the number of employees. It is the difference between hires and departures, including layoffs. It does not directly mean 12,000 people emigrated.</p>
+<p>For a different measure, a 2025 report from the Israel Innovation Authority found that about 8,300 high-tech workers left Israel between October 2023 and July 2024 for a year or longer. That covers a different period and counts something different, so it should not be mixed up with the Ethosia figure.The biggest factor in the recent period is hiring. In 2026, about 15% of high-tech employees left their jobs, but only about 13% were hired, and layoffs outpaced resignations. Ethosia&#39;s CEO, Eyal Solomon, said the sector&#39;s economic recovery, including more capital raised and more exits, hasn&#39;t translated into more jobs. So companies appear to be doing well financially while hiring less.</p>
+<p>The earlier decline has a clearer cause. Israel&#39;s Innovation Authority linked the first workforce drop in at least a decade, in 2024, partly to the war that began in October 2023. About 8,300 tech workers left the country for a year or more between October 2023 and July 2024. Israel&#39;s tech sector also has a large share of its staff overseas: more than half of the workforce of Israeli high-tech companies is now based outside Israel, so the sector&#39;s growth can happen without local job growth.</p>
+<p>Some workers have also cited reasons beyond the war. A Business Insider report quoted tech workers who said their discontent started before the conflict, though those were individual accounts rather than broad data.there is a real risk that more tech workers will leave, and experts are openly worried about it. But the picture is mixed, and nothing I found says the exodus is certain to accelerate.</p>
+<p>Signs of continued risk</p>
+<p>Emigration remains high. A Tel Aviv University study found that Israelis leaving the country for at least three months stayed at very high levels in 2025, adding to the 2023–24 wave. The researchers said these numbers alone don&#39;t yet threaten Israel&#39;s resilience, but they are &quot;very troubling.&quot;<br>High earners are a large share of those leaving. Israel&#39;s Tax Authority found that emigration of doctors, engineers and other highly educated, high-earning workers hit record levels. Tech workers are among the groups most able to relocate, since their jobs are often portable.<br>Startup founders are moving abroad. Israel Innovation Authority researchers found that about 28% of recent startup founders have moved abroad, and that many startups founded by Israelis have no employees in Israel. Rachel Cooper-Be&#39;er, the Authority&#39;s chief economist, said this suggests &quot;the model behind Israel&#39;s tech success could be at risk.&quot;<br>Experts warn of a self-reinforcing cycle. Economist Itai Ater of Tel Aviv University warned that departures could become a spiral that is hard to reverse, as people who leave encourage friends and colleagues to follow.<br>Hiring is weak. The Ethosia data shows hiring falling behind departures, so fewer jobs are available to keep people in the sector.</p>
+<p>Signs that the trend may slow</p>
+<p>Emigration slowed by about 20% in the first half of 2025, according to a Financial Times report, though the net outflow is still expected to continue.<br>The Israeli government has introduced tax incentives to bring tech workers and high earners back.<br>Some researchers argue that emigration has long been part of Israel&#39;s public debate and that skilled emigration is not unique to Israel.</p>
+<p>What&#39;s uncertain</p>
+<p>The main drivers are the security situation, the political climate, and the state of the economy, and these are hard to predict. Some commentators, including Check Point CEO Nadav Zafrir, have called brain drain the main threat to Israel&#39;s high-tech sector. Whether the trend keeps going will depend a lot on those factors, and on whether the government&#39;s incentives work.</p>
+</article></div></div>
+</body>
+
+</html>

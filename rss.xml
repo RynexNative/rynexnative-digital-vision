@@ -6,7 +6,15 @@
   <atom:link href="https://rynexnative.com/rss.xml" rel="self" type="application/rss+xml"/>
   <description>Projects, announcements and articles about technology in Tanzania from RynexNative.</description>
   <language>en</language>
-  
-
+  <lastBuildDate>Wed, 30 Dec 2026 13:43:48 GMT</lastBuildDate>
+  <item>
+    <title>Report: 12,000 Workers Left Israel’s High-Tech Sector in Two Years</title>
+    <link>https://rynexnative.com/news/report-12-000-workers-left-israel-s-high-tech-sector-in-two-years/</link>
+    <guid isPermaLink="true">https://rynexnative.com/news/report-12-000-workers-left-israel-s-high-tech-sector-in-two-years/</guid>
+    <pubDate>Wed, 30 Dec 2026 13:43:48 GMT</pubDate>
+    <category>Announcement</category>
+    <description>Around 12,000 employees left Israel’s high-tech sector over the past two years, according to a report by technology recruitment firm Ethosia.</description>
+    <media:content url="https://res.cloudinary.com/v4ao9agc/image/upload/f_auto,q_auto,c_limit,w_1200/v1798637802/rynexnative/q0yps0dk0how3posyxvc.jpg" medium="image"/>
+  </item>
 </channel>
 </rss>

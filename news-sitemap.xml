@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
-
+  <url>
+    <loc>https://rynexnative.com/news/report-12-000-workers-left-israel-s-high-tech-sector-in-two-years/</loc>
+    <news:news>
+      <news:publication><news:name>RynexNative</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2026-12-30T13:43:48.888Z</news:publication_date>
+      <news:title>Report: 12,000 Workers Left Israel’s High-Tech Sector in Two Years</news:title>
+    </news:news>
+  </url>
 </urlset>
